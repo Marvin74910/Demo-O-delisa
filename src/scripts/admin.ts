@@ -76,7 +76,6 @@ $$('[data-logout]').forEach((b) =>
     location.reload();
   })
 );
-isLogged() ? showApp() : showLogin();
 
 /* ------------------------------------------------------------------ Application */
 type Filter = 'upcoming' | 'today' | 'all' | 'past' | 'day';
@@ -233,7 +232,16 @@ async function renderNow() {
       .join('')}
     <div class="pro-kpi ${pending ? 'is-warn' : ''}"><span class="pro-kpi__label">À confirmer</span><span class="pro-kpi__value">${pending}<small> résa.</small></span></div>`;
 
-  const html = dates.map((d) => renderDay(d, list, settings, now)).join('');
+  const html = dates
+    .map((d) => {
+      try {
+        return renderDay(d, list, settings, now);
+      } catch (err) {
+        console.error('[espace-pro] rendu du jour impossible', d, err);
+        return `<p class="pro-empty">Impossible d’afficher le ${esc(d)}.</p>`;
+      }
+    })
+    .join('');
   $('[data-days]').innerHTML =
     html ||
     `<p class="pro-empty">${filter === 'past' ? 'Aucune réservation passée.' : 'Aucune réservation pour le moment.'}</p>`;
@@ -448,3 +456,12 @@ function toast(msg: string) {
   clearTimeout(toastTimer);
   toastTimer = window.setTimeout(() => t.classList.remove('is-visible'), 3500);
 }
+
+/* ------------------------------------------------------------------ Démarrage
+ * IMPORTANT : doit rester la DERNIÈRE instruction du module. Au rechargement d'une
+ * session déjà ouverte, showApp() démarre l'application immédiatement : toutes
+ * les variables et fonctions du module (filtre, tri, formatage…) doivent déjà être
+ * initialisées, sinon le rendu des cartes plante après l'affichage des compteurs. */
+// Chrome peut restaurer la valeur des champs au rechargement : on repart d'un état propre.
+$<HTMLInputElement>('[data-goto]').value = '';
+isLogged() ? showApp() : showLogin();

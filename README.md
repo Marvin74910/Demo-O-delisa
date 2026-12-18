@@ -75,3 +75,11 @@ node scripts/make-images.cjs   # régénère l’image de partage public/og-imag
 Les valeurs suivantes sont des **valeurs de démonstration**, marquées « À VÉRIFIER » dans `siteData.mjs` :
 téléphone, e-mail, domaine (`site.url`), coordonnées GPS, horaires, plats et prix, dates des soirées, temps de trajet.
 Les **avis du bandeau sont des exemples** : remplacez-les par de vrais avis, puis passez `reviews.demo` à `false`. Complétez aussi la page `/mentions-legales/`.
+
+## Tests
+
+```bash
+npm run build && npm run test:e2e
+```
+
+`tests/espace-pro-reload.test.mjs` (Playwright / Chromium): logs in to the pro area, reloads the page twice, and checks that every reservation card (name, covers, call / delete / status buttons) stays visible and responds to a real click. It also checks that old or corrupted `localStorage` data is migrated without breaking the page.

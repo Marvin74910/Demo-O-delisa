@@ -63,6 +63,38 @@ export function computeLoad(list: Reservation[], settings: StoreSettings, date: 
   };
 }
 
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const TIME_RE = /^\d{2}:\d{2}$/;
+const str = (v: unknown) => (typeof v === 'string' ? v : v == null ? '' : String(v));
+
+/** Valide / migre une réservation lue dans le stockage. Renvoie null si inexploitable. */
+export function normalizeReservation(input: unknown): Reservation | null {
+  if (!input || typeof input !== 'object') return null;
+  const r = input as Record<string, unknown>;
+  const date = str(r.date).slice(0, 10);
+  if (!DATE_RE.test(date)) return null;
+  const service: Service = r.service === 'soir' ? 'soir' : r.service === 'midi' ? 'midi' : str(r.time) >= '16:00' ? 'soir' : 'midi';
+  const guests = Math.max(1, Math.round(Number(r.guests ?? r.people ?? r.covers) || 1));
+  const status = (['pending', 'confirmed', 'cancelled'] as const).includes(r.status as never) ? (r.status as Reservation['status']) : 'pending';
+  const source = r.source === 'phone' ? 'phone' : 'web';
+  const out: Reservation = {
+    id: str(r.id) || uid(),
+    date,
+    service,
+    guests,
+    name: str(r.name).trim() || 'Sans nom',
+    phone: str(r.phone).trim(),
+    status,
+    source,
+    createdAt: str(r.createdAt) || new Date(0).toISOString(),
+  };
+  if (TIME_RE.test(str(r.time))) out.time = str(r.time);
+  if (r.eventId) out.eventId = str(r.eventId);
+  if (r.eventTitle) out.eventTitle = str(r.eventTitle);
+  if (r.comment) out.comment = str(r.comment);
+  return out;
+}
+
 export function createReservationsStore(opts: StoreOptions): ReservationsStore {
   const ls = typeof localStorage !== 'undefined' ? localStorage : undefined;
 
@@ -96,12 +128,28 @@ export function createReservationsStore(opts: StoreOptions): ReservationsStore {
 
   const readAll = (): Reservation[] => {
     ensureSeeded();
-    return read<Reservation[]>(KEY_RES, []);
+    const raw = read<unknown>(KEY_RES, []);
+    const list = Array.isArray(raw) ? raw.map(normalizeReservation).filter((r): r is Reservation => r !== null) : [];
+    // Données d'une ancienne version ou corrompues : on réécrit la version nettoyée.
+    if (ls && (!Array.isArray(raw) || list.length !== raw.length || JSON.stringify(list) !== JSON.stringify(raw))) {
+      ls.setItem(KEY_RES, JSON.stringify(list));
+    }
+    return list;
   };
 
   const readSettings = (): StoreSettings => {
-    const s = read<Partial<StoreSettings>>(KEY_SET, {});
-    return { capacity: { ...opts.defaultCapacity, ...(s.capacity || {}) }, closed: s.closed || {} };
+    const s = read<unknown>(KEY_SET, {});
+    const obj = s && typeof s === 'object' ? (s as Partial<StoreSettings>) : {};
+    const capacity = { ...opts.defaultCapacity };
+    for (const sv of ['midi', 'soir'] as Service[]) {
+      const n = Number((obj.capacity as Record<string, unknown> | undefined)?.[sv]);
+      if (Number.isFinite(n) && n >= 0) capacity[sv] = Math.round(n);
+    }
+    const closed: Record<string, true> = {};
+    if (obj.closed && typeof obj.closed === 'object') {
+      for (const [k, v] of Object.entries(obj.closed)) if (v && /^\d{4}-\d{2}-\d{2}\|(midi|soir)$/.test(k)) closed[k] = true;
+    }
+    return { capacity, closed };
   };
 
   return {
