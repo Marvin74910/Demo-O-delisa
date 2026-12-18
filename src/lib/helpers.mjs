@@ -36,7 +36,7 @@ export const upcomingEvents = (limit) => {
   const list = events
     .filter((e) => (e.endDate || e.date) >= today)
     .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start))
-    .map((e) => ({ ...e, typeInfo: eventTypes[e.type] || { label: e.type, icon: 'mic', color: '#e0a34a' } }));
+    .map((e) => ({ ...e, typeInfo: eventTypes[e.type] || { label: e.type, icon: 'mic', color: '#4A2B5F' } }));
   return limit ? list.slice(0, limit) : list;
 };
 
@@ -83,11 +83,11 @@ export const restaurantSchema = () => ({
   '@type': ['Restaurant', 'BarOrPub'],
   '@id': abs('/#restaurant'),
   name: site.name,
-  alternateName: "O'deli'sa Café-Théâtre & Comedy Club",
+  alternateName: "O'Déli'sa Café-Théâtre & Comedy Club",
   description: site.shortDescription,
   url: abs('/'),
-  image: [abs('/og-image.png')],
-  logo: abs('/favicon.svg'),
+  image: [abs('/images/hero-restaurant-1350.jpg'), abs('/og-image.jpg')],
+  logo: abs('/images/logo.png'),
   telephone: site.phoneIntl,
   email: site.email,
   priceRange: site.priceRange,
@@ -145,7 +145,7 @@ export const eventsSchema = (list = upcomingEvents()) =>
     eventStatus: 'https://schema.org/EventScheduled',
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     location: placeSchema,
-    image: [abs(e.image || '/og-image.png')],
+    image: [abs(e.image || '/og-image.jpg')],
     url: abs(`/soirees-comedy-club/#${e.id}`),
     organizer: { '@type': 'Organization', name: site.name, url: abs('/') },
     performer: { '@type': 'PerformingGroup', name: e.performer || e.title },

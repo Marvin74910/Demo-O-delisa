@@ -1,6 +1,6 @@
 ---
-import '@fontsource-variable/fraunces';
-import '@fontsource-variable/inter';
+import '@fontsource-variable/jost';
+import '@fontsource-variable/plus-jakarta-sans';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -13,8 +13,10 @@ interface Props {
   /** Blocs JSON-LD supplémentaires propres à la page (événements, menu, fil d'Ariane…) */
   schema?: object[];
   ogImage?: string;
+  /** Image à précharger (ex. photo du hero) */
+  preload?: { href: string; srcset?: string; sizes?: string; type?: string };
 }
-const { title, description, schema = [], ogImage = '/og-image.png' } = Astro.props;
+const { title, description, schema = [], ogImage = '/og-image.jpg', preload } = Astro.props;
 const canonical = new URL(Astro.url.pathname, site.url + '/').href;
 const ogImageUrl = new URL(ogImage, site.url + '/').href;
 const jsonLd = [restaurantSchema(), ...schema];
@@ -28,10 +30,12 @@ const jsonLd = [restaurantSchema(), ...schema];
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <meta name="robots" content="index, follow, max-image-preview:large" />
-    <meta name="theme-color" content="#16110d" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#FFFFFF" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap.xml" />
+    {preload && <link rel="preload" as="image" href={preload.href} imagesrcset={preload.srcset} imagesizes={preload.sizes} type={preload.type} fetchpriority="high" />}
 
     <!-- SEO local -->
     <meta name="geo.region" content="FR-74" />

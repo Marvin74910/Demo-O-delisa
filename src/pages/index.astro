@@ -9,71 +9,75 @@ import NearbyTowns from '../components/NearbyTowns.astro';
 import { site, upcomingEvents, eventsSchema, groupedHours, fullAddress, mapsDirectionsUrl, telHref } from '../lib/helpers.mjs';
 
 const next = upcomingEvents(3);
-const title = "O'deli'sa — Restaurant, Café-Théâtre & Comedy Club près de Valserhône et Frangy (Clarafond-Arcine)";
+const title = "O'Déli'sa — Restaurant, Café-Théâtre & Comedy Club près de Valserhône et Frangy (Clarafond-Arcine)";
 const description =
   "Restaurant convivial & Comedy Club à Clarafond-Arcine, à 10 min de Valserhône et Frangy. Cuisine maison 20–30 €, végétarien, happy hour, stand-up, concerts, karaoké, salle privée. Noté 4,8★ (99 avis).";
 
 const universes = [
   {
-    icon: 'utensils', tone: 'amber', title: 'Cuisine maison & Happy Hour', href: '/la-carte/', cta: 'Voir la carte',
+    icon: 'utensils', tone: 'amber', kicker: 'Espace restaurant', title: 'Cuisine maison & Happy Hour', photo: '/images/hero-restaurant-800.webp', href: '/la-carte/', cta: 'Voir la carte',
     text: 'Burgers au reblochon, tartiflette, risotto végétarien, planches à partager… Une cuisine de bistrot généreuse entre 20 et 30 €, et un happy hour de 17h à 19h.',
     points: ['Options végétariennes', 'Fait maison', 'Goûter l’après-midi'],
   },
   {
-    icon: 'mic', tone: 'wine', title: 'Soirées & Comedy Club', href: '/soirees-comedy-club/', cta: 'Voir l’agenda',
+    icon: 'mic', tone: 'wine', kicker: 'Espace café-théâtre', title: 'O’Déli’sa Comedy Club', night: true, href: '/soirees-comedy-club/', cta: 'Voir l’agenda',
     text: 'Scène ouverte stand-up, match d’impro, concerts live et karaoké : le café-théâtre qui fait vibrer le Genevois, le Vuache et Valserhône.',
     points: ['Stand-up & impro', 'Concerts live', 'Karaoké'],
   },
   {
-    icon: 'users', tone: 'night', title: 'Privatisation & Salle privée', href: '/privatisation-salle-privee/', cta: 'Organiser mon événement',
+    icon: 'users', tone: 'night', kicker: 'Groupes & événements', title: 'Privatisation & salle privée', href: '/privatisation-salle-privee/', cta: 'Organiser mon événement',
     text: 'Anniversaire, repas d’entreprise, association ou soirée privée : une salle à manger privée et un menu sur mesure, à deux pas de Valserhône et Frangy.',
     points: ['Menus groupes', 'Spectacle sur demande', 'Devis sous 24 h'],
   },
 ];
 ---
-<Base title={title} description={description} schema={eventsSchema(next)}>
+<Base title={title} description={description} schema={eventsSchema(next)}
+  preload={{ href: '/images/hero-restaurant-1350.webp', srcset: '/images/hero-restaurant-800.webp 800w, /images/hero-restaurant-1350.webp 1350w', sizes: '100vw', type: 'image/webp' }}>
   <!-- HERO -->
   <section class="hero">
-    <div class="hero__bg" aria-hidden="true">
-      <span class="hero__spot"></span>
-      <span class="hero__curtain hero__curtain--l"></span>
-      <span class="hero__curtain hero__curtain--r"></span>
-    </div>
+    <picture class="hero__media">
+      <source type="image/webp" srcset="/images/hero-restaurant-800.webp 800w, /images/hero-restaurant-1350.webp 1350w" sizes="100vw" />
+      <img src="/images/hero-restaurant-1350.jpg" srcset="/images/hero-restaurant-800.jpg 800w, /images/hero-restaurant-1350.jpg 1350w" sizes="100vw"
+           alt="La salle du restaurant O’Déli’sa à Clarafond-Arcine : tables dressées, lumière rose et décor végétal" width="1350" height="1536" fetchpriority="high" decoding="async" />
+    </picture>
+    <div class="hero__veil" aria-hidden="true"></div>
     <div class="container hero__inner">
-      <RatingBadge large />
-      <h1 class="hero__title">
-        <span class="hero__brand">O’deli’sa</span><span class="sr-only"> — </span>
-        <span class="hero__sub">Restaurant, Café-Théâtre &amp; Comedy Club près de Valserhône et Frangy</span>
-      </h1>
+      <p class="hero__eyebrow">Nous vous souhaitons la</p>
+      <p class="hero__welcome">Bienvenue</p>
+      <h1 class="hero__title">O’Déli’sa<span class="sr-only"> — </span> <span class="hero__sub">Restaurant, Café-Théâtre &amp; Comedy Club près de Valserhône et Frangy</span></h1>
       <p class="hero__lead">
-        Cuisine maison, happy hour et soirées stand-up, impro, concerts &amp; karaoké à <strong>Clarafond-Arcine</strong>.
-        Une table conviviale à 10 minutes de chez vous, entre 20 et 30 € par personne.
+        Cuisine maison, pause gourmande, happy hour et soirées stand-up, impro, concerts &amp; karaoké à <strong>Clarafond-Arcine</strong>,
+        entre 20 et 30 € par personne.
       </p>
       <div class="hero__actions">
-        <a href="/reservation/" class="btn btn--gold btn--lg"><Icon name="calendar" size={20} /> Réserver une table</a>
-        <a href="/soirees-comedy-club/" class="btn btn--ghost btn--lg"><Icon name="mic" size={20} /> Voir les prochaines soirées</a>
+        <a href="/reservation/" class="btn btn--rose btn--lg"><Icon name="calendar" size={20} /> Réserver une table</a>
+        <a href="/soirees-comedy-club/" class="btn btn--light btn--lg"><Icon name="mic" size={20} /> Voir les soirées</a>
       </div>
-      <ul class="hero__facts">
-        <li><Icon name="pin" size={18} /> {site.address.city} (74)</li>
-        <li><Icon name="clock" size={18} /> Ouvert jusqu’à 22h30</li>
-        <li><Icon name="leaf" size={18} /> Options végétariennes</li>
-        <li><Icon name="glass" size={18} /> Happy hour 17h – 19h</li>
-      </ul>
+      <RatingBadge large tone="light" />
     </div>
   </section>
+
+  <!-- INFOS RAPIDES -->
+  <ul class="container quick-facts" aria-label="En bref">
+    <li><Icon name="pin" size={20} /> <span><strong>{site.address.city}</strong> à 10 min de Valserhône &amp; Frangy</span></li>
+    <li><Icon name="clock" size={20} /> <span><strong>Ouvert jusqu’à 22h30</strong> du mardi au samedi</span></li>
+    <li><Icon name="leaf" size={20} /> <span><strong>Options végétariennes</strong> et cuisine maison</span></li>
+    <li><Icon name="glass" size={20} /> <span><strong>Happy hour</strong> 17h – 19h</span></li>
+  </ul>
 
   <!-- 3 UNIVERS -->
   <section class="section" aria-labelledby="univers-title">
     <div class="container">
       <div class="section-head">
-        <p class="eyebrow">Trois envies, une seule adresse</p>
+        <p class="eyebrow">Laissez-vous tenter</p>
         <h2 id="univers-title" class="section-title">Un restaurant convivial et une vraie scène, entre Valserhône et Frangy</h2>
       </div>
       <div class="universe-grid">
         {universes.map((u) => (
           <article class="universe-card reveal">
-            <Photo alt={`${u.title} au restaurant O'deli'sa`} icon={u.icon} tone={u.tone as any} label="Photo à venir" ratio="16 / 10" />
+            <Photo src={u.photo} alt={`${u.kicker} — ${u.title}, restaurant O'Déli'sa à Clarafond-Arcine`} icon={u.icon} tone={u.tone as any} label="Photo à venir" ratio="16 / 10" />
             <div class="universe-card__body">
+              <p class={`card-kicker ${u.night ? 'card-kicker--night' : ''}`}>{u.kicker}</p>
               <h3 class="universe-card__title">{u.title}</h3>
               <p>{u.text}</p>
               <ul class="checklist">{u.points.map((p) => <li><Icon name="check" size={16} /> {p}</li>)}</ul>

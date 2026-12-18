@@ -1,8 +1,23 @@
-# O'deli'sa — site vitrine
+# O'Déli'sa — site vitrine
 
-Site du restaurant **O'deli'sa** (Restaurant, Café-Théâtre & Comedy Club) — 94 route de Grange Bulod, 74270 Clarafond-Arcine.
+Site du restaurant **O'Déli'sa** (Restaurant, Café-Théâtre & Comedy Club) — 94 route de Grange Bulod, 74270 Clarafond-Arcine.
 
 Site statique [Astro](https://astro.build) : HTML pré-généré, CSS inline, ~3 ko de JavaScript, polices auto-hébergées. Très rapide, et bien lu par Google.
+
+## Identité visuelle
+
+- **Palette** (variables CSS dans `src/styles/global.css`) :
+  - fonds blanc `#FFFFFF` et blanc cassé `#FAF8F9` ;
+  - rose poudré `#F2B5C4` / `#FCEEF2` ;
+  - taupe `#8E737B` (grands titres, icônes) et `#6D565D` (petits textes, boutons, menu) ;
+  - anthracite `#1E1B1C` ;
+  - dégradé nuit `#2A1E3D → #4A2B5F`, réservé au café-théâtre / comedy club.
+- **Typographies** : Jost pour les titres et Plus Jakarta Sans pour le texte, hébergées sur le site (paquets `@fontsource-variable`), sans appel à Google Fonts.
+- **Visuels** :
+  - logo : `public/images/logo.png`, plus une version transparente `logo-transparent.png` pour les fonds clairs ;
+  - favicons : `public/favicon.ico`, `icon-192.png`, `apple-touch-icon.png` ;
+  - photo du hero : `public/images/hero-restaurant-*.webp|jpg`.
+- **Contraste** : le petit texte n'utilise jamais `#8E737B` sur blanc (4,3:1, sous le seuil AA). Ce ton est réservé aux grands titres et aux éléments décoratifs.
 
 ## Pages
 
@@ -52,7 +67,7 @@ Par défaut, il ouvre l'application e-mail du visiteur avec un message déjà re
 npm install
 npm run dev       # http://localhost:4321
 npm run build     # génère dist/ (à déployer sur Vercel, Netlify, OVH…)
-node scripts/make-images.cjs   # régénère og-image.png / apple-touch-icon.png
+node scripts/make-images.cjs   # régénère l’image de partage public/og-image.jpg
 ```
 
 ## ⚠️ À vérifier avant la mise en ligne

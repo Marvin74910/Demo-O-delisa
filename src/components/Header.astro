@@ -8,10 +8,10 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
 <header class="site-header" data-header>
   <div class="container site-header__inner">
     <a href="/" class="brand" aria-label={`${site.name} — accueil`}>
-      <span class="brand__mark" aria-hidden="true">O’</span>
+      <img class="brand__logo" src="/images/logo-transparent.png" alt="" width="286" height="256" />
       <span class="brand__text">
-        <span class="brand__name">O’deli’sa</span>
-        <span class="brand__sub">Restaurant · Café-Théâtre</span>
+        <span class="brand__name">O’Déli’sa</span>
+        <span class="brand__sub">Clarafond-Arcine</span>
       </span>
     </a>
 
@@ -27,9 +27,10 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
     <div class="site-header__actions">
       <a href="/reservation/" class="btn btn--gold btn--sm">Réserver</a>
       <button class="burger" type="button" aria-controls="main-nav" aria-expanded="false" data-burger>
+        <span class="burger__label" aria-hidden="true">Menu</span>
         <span class="sr-only">Ouvrir le menu</span>
-        <Icon name="menu" size={24} class="burger__open" />
-        <Icon name="close" size={24} class="burger__close" />
+        <Icon name="menu" size={20} class="burger__open" />
+        <Icon name="close" size={20} class="burger__close" />
       </button>
     </div>
   </div>

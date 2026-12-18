@@ -3,8 +3,8 @@
  * Espace pro — gestion des réservations (réservé au restaurateur).
  * Non listé dans le menu ni dans le sitemap, et exclu de Google (noindex).
  */
-import '@fontsource-variable/fraunces';
-import '@fontsource-variable/inter';
+import '@fontsource-variable/jost';
+import '@fontsource-variable/plus-jakarta-sans';
 import '../styles/global.css';
 import '../styles/admin.css';
 import Icon from '../components/Icon.astro';
@@ -21,10 +21,11 @@ const showDemoPin = booking.demoSeed && String(booking.adminPin) === '1234';
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Espace pro — Réservations O'deli'sa</title>
+    <title>Espace pro — Réservations O'Déli'sa</title>
     <meta name="robots" content="noindex, nofollow, noarchive" />
-    <meta name="theme-color" content="#16110d" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#FFFFFF" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
   </head>
   <body class="pro" data-pin-hash={adminPinHash()}>
     <BookingConfig />
@@ -32,9 +33,9 @@ const showDemoPin = booking.demoSeed && String(booking.adminPin) === '1234';
     <!-- ===== Connexion ===== -->
     <section class="pro-login" data-login hidden>
       <form class="pro-login__card" data-login-form>
-        <span class="brand__mark" aria-hidden="true">O’</span>
+        <img class="pro-login__logo" src="/images/logo-transparent.png" alt="O’Déli’sa" width="286" height="256" />
         <h1 class="pro-login__title">Espace pro</h1>
-        <p class="muted">Gestion des réservations O’deli’sa</p>
+        <p class="muted">Gestion des réservations O’Déli’sa</p>
         <label for="pin" class="sr-only">Code d’accès</label>
         <input id="pin" name="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Code d’accès" required autofocus />
         <button class="btn btn--gold btn--block btn--lg" type="submit">Se connecter</button>
@@ -47,14 +48,14 @@ const showDemoPin = booking.demoSeed && String(booking.adminPin) === '1234';
     <div class="pro-app" data-app hidden>
       <header class="pro-bar">
         <div class="pro-bar__brand">
-          <span class="brand__mark" aria-hidden="true">O’</span>
+          <img class="pro-bar__logo" src="/images/logo-transparent.png" alt="" width="286" height="256" />
           <div>
-            <p class="pro-bar__title">Réservations</p>
+            <h1 class="pro-bar__title">Réservations</h1>
             <p class="pro-bar__clock" data-clock></p>
           </div>
         </div>
         <div class="pro-bar__actions">
-          <button class="btn btn--gold btn--sm" type="button" data-open-add><Icon name="plus" size={16} /> <span>Ajouter</span></button>
+          <button class="btn btn--gold btn--sm" type="button" data-open-add aria-label="Ajouter une réservation"><Icon name="plus" size={16} /> <span>Ajouter</span></button>
           <button class="pro-icon-btn" type="button" data-open-settings aria-label="Réglages de capacité"><Icon name="settings" size={20} /></button>
           <button class="pro-icon-btn" type="button" data-logout aria-label="Se déconnecter" title="Se déconnecter"><Icon name="logout" size={20} /></button>
         </div>

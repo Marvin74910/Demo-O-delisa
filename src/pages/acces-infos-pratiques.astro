@@ -8,7 +8,7 @@ import { nearbyTowns } from '../data/siteData.mjs';
 const crumbs = [{ name: 'Accès & Infos pratiques', path: '/acces-infos-pratiques/' }];
 const t = Object.fromEntries(nearbyTowns.map((x) => [x.name, x.minutes]));
 const faqs = [
-  { q: 'Quel restaurant près de Valserhône pour une soirée stand-up ?', a: `O'deli'sa, à Clarafond-Arcine, est à environ ${t['Valserhône']} minutes de Valserhône (Bellegarde-sur-Valserine). Le restaurant accueille régulièrement des scènes ouvertes stand-up, matchs d'impro, concerts et karaoké.` },
+  { q: 'Quel restaurant près de Valserhône pour une soirée stand-up ?', a: `O'Déli'sa, à Clarafond-Arcine, est à environ ${t['Valserhône']} minutes de Valserhône (Bellegarde-sur-Valserine). Le restaurant accueille régulièrement des scènes ouvertes stand-up, matchs d'impro, concerts et karaoké.` },
   { q: 'Comment venir depuis Frangy ?', a: `Comptez environ ${t['Frangy']} minutes en voiture depuis Frangy pour rejoindre le ${site.address.street} à Clarafond-Arcine.` },
   { q: 'Le restaurant est-il proche de l’autoroute A40 ?', a: 'Oui, la sortie A40 Valserhône / Éloise est à environ 7 minutes : idéal pour une pause déjeuner ou un dîner sur la route entre Genève et Mâcon.' },
   { q: 'Quels sont les horaires du restaurant ?', a: groupedHours().map((g) => `${g.days} : ${g.text}`).join(' · ') + '.' },
@@ -16,8 +16,8 @@ const faqs = [
 ];
 ---
 <Base
-  title="Accès, horaires & itinéraire — O'deli'sa, restaurant à Clarafond-Arcine près de Valserhône, Frangy et Valleiry"
-  description={`O'deli'sa, ${fullAddress} : horaires, téléphone et itinéraire. À 10 min de Valserhône et Frangy, 12 min de Valleiry, proche de Vulbens, Éloise, Saint-Julien-en-Genevois et de l'A40.`}
+  title="Accès, horaires & itinéraire — O'Déli'sa, restaurant à Clarafond-Arcine près de Valserhône, Frangy et Valleiry"
+  description={`O'Déli'sa, ${fullAddress} : horaires, téléphone et itinéraire. À 10 min de Valserhône et Frangy, 12 min de Valleiry, proche de Vulbens, Éloise, Saint-Julien-en-Genevois et de l'A40.`}
   schema={[breadcrumbSchema(crumbs), faqSchema(faqs)]}
 >
   <PageHero eyebrow="Accès & infos pratiques" title="Restaurant à Clarafond-Arcine, à 10 minutes de Valserhône et Frangy" crumbs={crumbs}>
@@ -71,7 +71,7 @@ const faqs = [
       <h2 class="section-title">Votre restaurant et comedy club près de chez vous</h2>
       <div class="prose">
         <h3>Restaurant près de Valserhône (Bellegarde-sur-Valserine)</h3>
-        <p>À une dizaine de minutes de Valserhône, O’deli’sa est l’adresse idéale pour un déjeuner en semaine, un happy hour après le travail ou une soirée stand-up le week-end, sans les embouteillages du centre.</p>
+        <p>À une dizaine de minutes de Valserhône, O’Déli’sa est l’adresse idéale pour un déjeuner en semaine, un happy hour après le travail ou une soirée stand-up le week-end, sans les embouteillages du centre.</p>
         <h3>Restaurant près de Frangy et du Val des Usses</h3>
         <p>Depuis Frangy, il suffit de 10 minutes pour rejoindre Clarafond-Arcine : cuisine maison, options végétariennes et salle privée pour vos repas de famille ou d’association.</p>
         <h3>Sortie entre amis près de Valleiry, Vulbens et Saint-Julien-en-Genevois</h3>

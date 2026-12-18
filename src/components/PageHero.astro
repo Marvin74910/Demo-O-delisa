@@ -1,8 +1,8 @@
 ---
-interface Props { eyebrow?: string; title: string; crumbs?: { name: string; path: string }[] }
-const { eyebrow, title, crumbs = [] } = Astro.props;
+interface Props { eyebrow?: string; title: string; crumbs?: { name: string; path: string }[]; tone?: 'default' | 'night' }
+const { eyebrow, title, crumbs = [], tone = 'default' } = Astro.props;
 ---
-<section class="page-hero">
+<section class={`page-hero ${tone === 'night' ? 'page-hero--night' : ''}`}>
   <div class="container">
     {crumbs.length > 0 && (
       <nav class="breadcrumbs" aria-label="Fil d'Ariane">

@@ -21,7 +21,7 @@
  * 1. IDENTITÉ, CONTACT & HORAIRES
  * ------------------------------------------------------------------------- */
 export const site = {
-  name: "O'deli'sa",
+  name: "O'Déli'sa",
   // URL définitive du site (sans slash final) — À VÉRIFIER
   url: 'https://www.odelisa.fr',
   tagline: 'Restaurant, Café-Théâtre & Comedy Club',
@@ -50,7 +50,7 @@ export const site = {
     count: 99,
     // Lien vers la fiche Google (bouton « Voir les avis ») — À VÉRIFIER
     googleUrl:
-      "https://www.google.com/maps/search/?api=1&query=O'deli'sa+94+route+de+Grange+Bulod+74270+Clarafond-Arcine",
+      "https://www.google.com/maps/search/?api=1&query=O'Déli'sa+94+route+de+Grange+Bulod+74270+Clarafond-Arcine",
   },
 
   social: {
@@ -136,12 +136,13 @@ export const booking = {
  *  - image  : chemin d'une photo dans /public (ex. '/images/concert.jpg') ou null
  *  Les soirées passées disparaissent automatiquement du site (et de Google).
  * ------------------------------------------------------------------------- */
+// color : couleur d'accent sur fond blanc (contraste ≥ 4,5:1 requis pour rester lisible)
 export const eventTypes = {
-  standup: { label: 'Stand-up', icon: 'mic', color: '#e0a34a' },
-  concert: { label: 'Concert live', icon: 'guitar', color: '#c9704a' },
-  karaoke: { label: 'Karaoké', icon: 'music', color: '#b8869f' },
-  impro: { label: "Match d'impro", icon: 'masks', color: '#8fae7d' },
-  theatre: { label: 'Café-théâtre', icon: 'masks', color: '#7e9cc0' },
+  standup: { label: 'Stand-up', icon: 'mic', color: '#4A2B5F' },
+  concert: { label: 'Concert live', icon: 'guitar', color: '#8E4A63' },
+  karaoke: { label: 'Karaoké', icon: 'music', color: '#A24C6C' },
+  impro: { label: "Match d'impro", icon: 'masks', color: '#4E6E8E' },
+  theatre: { label: 'Café-théâtre', icon: 'masks', color: '#6D565D' },
 };
 
 export const events = [
@@ -245,7 +246,7 @@ export const menu = [
         title: 'Formules',
         items: [
           { name: 'Formule du midi', desc: 'Entrée + plat ou plat + dessert, selon l’ardoise du jour (mardi au vendredi).', price: 19.5, tags: ['maison'] },
-          { name: 'Menu O’deli’sa', desc: 'Entrée, plat et dessert au choix dans la carte.', price: 29, tags: ['maison', 'signature'] },
+          { name: 'Menu O’Déli’sa', desc: 'Entrée, plat et dessert au choix dans la carte.', price: 29, tags: ['maison', 'signature'] },
           { name: 'Menu enfant', desc: 'Petit plat du jour ou burger, boisson et glace.', price: 11, tags: [] },
         ],
       },
@@ -260,7 +261,7 @@ export const menu = [
       {
         title: 'Plats',
         items: [
-          { name: 'Burger O’deli’sa', desc: 'Bœuf français, reblochon, oignons confits, frites maison.', price: 18.5, tags: ['maison', 'signature'] },
+          { name: 'Burger O’Déli’sa', desc: 'Bœuf français, reblochon, oignons confits, frites maison.', price: 18.5, tags: ['maison', 'signature'] },
           { name: 'Burger végétarien', desc: 'Galette de légumes et pois chiches, cheddar, sauce yaourt-herbes, frites maison.', price: 17, tags: ['veggie', 'maison'] },
           { name: 'Tartiflette au reblochon fermier', desc: 'Servie avec salade verte et charcuterie de Savoie.', price: 19, tags: ['maison'] },
           { name: 'Pièce du boucher', desc: 'Sauce au poivre ou beurre maître d’hôtel, frites ou légumes.', price: 24, tags: [] },
