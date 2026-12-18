@@ -1,29 +1,29 @@
 ---
 import Icon from './Icon.astro';
+import BookingConfig from './BookingConfig.astro';
 import { site, upcomingEvents, formatDate, formatTime, telHref } from '../lib/helpers.mjs';
+import { booking } from '../data/siteData.mjs';
 interface Props { id?: string; heading?: string; headingLevel?: 'h2' | 'h3' }
 const { id = 'reserver', heading = 'Réserver une table', headingLevel = 'h2' } = Astro.props;
 const H = headingLevel;
 const events = upcomingEvents();
-const times: string[] = [];
-for (let m = 11 * 60 + 30; m <= 21 * 60 + 30; m += 30) {
-  times.push(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
-}
+const cut = booking.sameDayCutoff;
 ---
-<section class="form-card" id={id} aria-labelledby={`${id}-title`}>
+<section class="form-card" id={id} aria-labelledby={`${id}-title`} data-booking>
+  <BookingConfig />
   <div class="form-card__head">
     <H id={`${id}-title`} class="form-card__title">{heading}</H>
-    <p class="muted">Réponse rapide par téléphone ou e-mail. Pour une table ce soir, le plus simple reste de
-      <a href={telHref}>nous appeler au {site.phone}</a>.</p>
+    <p class="muted">
+      En ligne 24h/24 pour les jours suivants. Pour <strong>aujourd’hui</strong> : jusqu’à {formatTime(cut.midi)} pour le midi
+      et {formatTime(cut.soir)} pour le soir — ensuite, <a href={telHref}>appelez-nous au {site.phone}</a>.
+    </p>
   </div>
 
-  <form class="form" data-form="reservation" data-endpoint={site.formEndpoint} data-email={site.email}
-        action={site.formEndpoint || `mailto:${site.email}`} method="post" novalidate>
-    <input type="hidden" name="_subject" value="Nouvelle demande de réservation — site O'deli'sa" />
+  <form class="form" data-booking-form novalidate>
     <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
     <div class="field field--full">
-      <label for={`${id}-soiree`}>Soirée / occasion</label>
+      <label for={`${id}-soiree`}>Soirée / événement</label>
       <select id={`${id}-soiree`} name="soiree" data-soiree-select>
         <option value="">Repas simple (sans spectacle)</option>
         {events.map((e) => (
@@ -32,49 +32,75 @@ for (let m = 11 * 60 + 30; m <= 21 * 60 + 30; m += 30) {
           </option>
         ))}
       </select>
-      <p class="field__hint" data-soiree-hint hidden><Icon name="sparkle" size={14} /> Date et heure ajustées pour dîner avant le spectacle.</p>
+      <p class="field__hint" data-soiree-hint hidden><Icon name="sparkle" size={14} /> Date et service du soir sélectionnés automatiquement.</p>
     </div>
 
     <div class="field">
       <label for={`${id}-date`}>Date <span aria-hidden="true">*</span></label>
-      <input id={`${id}-date`} type="date" name="date" required data-min-today />
+      <input id={`${id}-date`} type="date" name="date" required />
     </div>
-    <div class="field">
-      <label for={`${id}-time`}>Heure <span aria-hidden="true">*</span></label>
-      <select id={`${id}-time`} name="heure" required>
-        <option value="">Choisir</option>
-        {times.map((t) => <option value={t}>{formatTime(t)}</option>)}
-      </select>
-    </div>
+
     <div class="field">
       <label for={`${id}-guests`}>Nombre de personnes <span aria-hidden="true">*</span></label>
-      <select id={`${id}-guests`} name="personnes" required data-guests>
-        {Array.from({ length: 12 }, (_, i) => i + 1).map((n) => <option value={n} selected={n === 2}>{n} {n > 1 ? 'personnes' : 'personne'}</option>)}
-        <option value="13+">13 personnes et plus</option>
+      <select id={`${id}-guests`} name="guests" required>
+        {Array.from({ length: booking.maxGuestsOnline }, (_, i) => i + 1).map((n) => <option value={n} selected={n === 2}>{n} {n > 1 ? 'personnes' : 'personne'}</option>)}
+        <option value="13+">{booking.maxGuestsOnline + 1} personnes et plus</option>
       </select>
-      <p class="field__hint" data-group-hint hidden>Pour un groupe, découvrez notre <a href="/privatisation-salle-privee/">salle privée</a>.</p>
     </div>
+
+    <fieldset class="field field--full service-picker">
+      <legend>Service <span aria-hidden="true">*</span></legend>
+      <div class="service-picker__options">
+        {(['midi', 'soir'] as const).map((s) => (
+          <label class="service-option" data-service-option={s}>
+            <input type="radio" name="service" value={s} required />
+            <span class="service-option__box">
+              <span class="service-option__label"><Icon name={s === 'midi' ? 'utensils' : 'glass'} size={18} /> {booking.services[s].label}</span>
+              <span class="service-option__hours">{booking.services[s].hours}</span>
+              <span class="service-option__state" data-service-state></span>
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+
+    <div class="availability field--full" data-availability hidden>
+      <p class="availability__msg" data-availability-msg></p>
+      <div class="btn-row" data-availability-call hidden>
+        <a class="btn btn--gold" href={telHref}><Icon name="phone" size={18} /> Appeler le restaurant</a>
+        <a class="btn btn--ghost" href="/privatisation-salle-privee/" data-availability-group hidden>Demander un devis groupe</a>
+      </div>
+    </div>
+
     <div class="field">
       <label for={`${id}-name`}>Nom <span aria-hidden="true">*</span></label>
-      <input id={`${id}-name`} type="text" name="nom" autocomplete="name" required />
+      <input id={`${id}-name`} type="text" name="name" autocomplete="name" required />
     </div>
     <div class="field">
       <label for={`${id}-phone`}>Téléphone <span aria-hidden="true">*</span></label>
-      <input id={`${id}-phone`} type="tel" name="telephone" autocomplete="tel" inputmode="tel" required />
-    </div>
-    <div class="field">
-      <label for={`${id}-email`}>E-mail</label>
-      <input id={`${id}-email`} type="email" name="email" autocomplete="email" />
+      <input id={`${id}-phone`} type="tel" name="phone" autocomplete="tel" inputmode="tel" required pattern="[0-9+ .()\-]{10,}" />
     </div>
     <div class="field field--full">
-      <label for={`${id}-msg`}>Message (allergies, anniversaire, chaise bébé…)</label>
-      <textarea id={`${id}-msg`} name="message" rows="3"></textarea>
+      <label for={`${id}-msg`}>Commentaire / allergies</label>
+      <textarea id={`${id}-msg`} name="comment" rows="3" placeholder="Allergies, anniversaire, chaise bébé…"></textarea>
     </div>
 
     <div class="field--full form__footer">
-      <button type="submit" class="btn btn--gold btn--lg">Envoyer ma demande <Icon name="arrow" size={18} /></button>
-      <p class="form__legal">Votre réservation est confirmée par notre équipe. Vos données servent uniquement à traiter votre demande.</p>
+      <button type="submit" class="btn btn--gold btn--lg" data-submit>Envoyer ma demande <Icon name="arrow" size={18} /></button>
+      <p class="form__legal">Votre demande est enregistrée immédiatement ; l’équipe vous rappelle si besoin pour la confirmer. Vos données servent uniquement à gérer votre réservation.</p>
     </div>
     <div class="form__status" role="status" aria-live="polite" data-status></div>
   </form>
+
+  <div class="booking-success" data-success hidden tabindex="-1">
+    <span class="booking-success__icon"><Icon name="check" size={28} /></span>
+    <h3 class="booking-success__title">Demande enregistrée, merci&nbsp;!</h3>
+    <p data-success-recap></p>
+    <p class="muted">Statut : <strong>en attente de confirmation</strong>. En cas de question, nous vous appelons au numéro indiqué.</p>
+    <button type="button" class="btn btn--ghost" data-success-again>Faire une autre réservation</button>
+  </div>
 </section>
+
+<script>
+  import '../scripts/reservation.ts';
+</script>

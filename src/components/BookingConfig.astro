@@ -1,0 +1,4 @@
+---
+import { bookingClientConfig } from '../lib/booking/serverConfig.mjs';
+---
+<script type="application/json" id="booking-config" set:html={JSON.stringify(bookingClientConfig())} />

@@ -4,6 +4,7 @@
  * ============================================================================
  *  Tout ce qui change régulièrement se modifie ICI, et seulement ici :
  *    1. CONTACT & HORAIRES
+ *    1 bis. RÉSERVATIONS (heures limites, capacité, code de l'espace pro)
  *    2. AGENDA DES SOIRÉES ← ajouter un spectacle
  *    3. LA CARTE ← modifier un plat / un prix
  *    4. AVIS CLIENTS
@@ -65,7 +66,7 @@ export const site = {
    *                    Basin…) : les demandes arrivent directement par e-mail.
    *   ex. 'https://formspree.io/f/xxxxxxx'
    */
-  formEndpoint: '',
+  formEndpoint: '', // réservation : notification e-mail optionnelle en plus de l'espace pro
 
   /**
    * Horaires — `day` : 0 = dimanche … 6 = samedi. `slots` vide = fermé.
@@ -85,6 +86,43 @@ export const site = {
   // Créneaux spéciaux affichés sur la carte et l'accueil
   happyHour: { label: 'Happy Hour', when: 'Du mardi au samedi, 17h – 19h' },
   gouter: { label: 'Goûter', when: 'Tous les jours d’ouverture, 15h – 17h30' },
+};
+
+/* ---------------------------------------------------------------------------
+ * 1 bis. RÉSERVATIONS EN LIGNE & ESPACE PRO (/espace-pro/)
+ * ---------------------------------------------------------------------------
+ *  Toutes les heures sont en heure française (Europe/Paris).
+ * ------------------------------------------------------------------------- */
+export const booking = {
+  timeZone: 'Europe/Paris',
+
+  services: {
+    midi: { label: 'Midi', hours: '11h30 – 14h' },
+    soir: { label: 'Soir', hours: '18h30 – 22h30' },
+  },
+
+  /**
+   * Heure limite de réservation en ligne POUR LE JOUR MÊME uniquement.
+   * Ex. midi: '09:00' → à partir de 9h00, plus de réservation en ligne pour le midi
+   * du jour (le client est invité à appeler). Les dates futures restent ouvertes 24h/24.
+   */
+  sameDayCutoff: { midi: '09:00', soir: '15:00' },
+
+  // Capacité maximale de couverts par service (modifiable aussi depuis l'espace pro)
+  capacity: { midi: 40, soir: 40 },
+
+  // Nombre maximal de couverts pour une réservation en ligne (au-delà : privatisation / appel)
+  maxGuestsOnline: 12,
+
+  /**
+   * Code d'accès à l'espace pro (/espace-pro/). Seule son empreinte SHA-256 est envoyée
+   * au navigateur. ⚠️ Protection de démonstration : pour la production, utiliser une
+   * vraie authentification côté serveur (Supabase Auth, Vercel + middleware…).
+   */
+  adminPin: '1234',
+
+  // Pré-remplit des réservations d'exemple si le stockage est vide (démo)
+  demoSeed: true,
 };
 
 /* ---------------------------------------------------------------------------

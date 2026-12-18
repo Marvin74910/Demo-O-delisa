@@ -49,6 +49,7 @@ p { margin: 0 0 1em; }
 ul { margin: 0; padding: 0; list-style: none; }
 address { font-style: normal; }
 :focus-visible { outline: 2px solid var(--gold-2); outline-offset: 3px; border-radius: 4px; }
+[hidden] { display: none !important; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .skip-link { position: absolute; left: 1rem; top: -100px; z-index: 100; background: var(--gold); color: var(--gold-ink); padding: 0.6rem 1rem; border-radius: 8px; }
 .skip-link:focus { top: 1rem; }
@@ -436,3 +437,36 @@ address { font-style: normal; }
 /* ---------- Apparition ---------- */
 .js-reveal .reveal:not(.is-in) { opacity: 0; transform: translateY(16px); }
 .reveal { transition: opacity 0.6s ease, transform 0.6s ease; }
+
+/* ---------- Réservation : choix du service, disponibilité, confirmation ---------- */
+.service-picker { border: 0; padding: 0; margin: 0; }
+.service-picker legend { font-size: 0.88rem; font-weight: 600; margin-bottom: 0.35rem; padding: 0; }
+.service-picker__options { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.service-option { position: relative; cursor: pointer; }
+.service-option input { position: absolute; opacity: 0; inset: 0; pointer-events: none; }
+.service-option__box { display: flex; flex-direction: column; gap: 0.15rem; height: 100%; padding: 0.8rem 0.9rem; border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong); background: rgba(0, 0, 0, 0.28); transition: border-color 0.2s, background 0.2s, box-shadow 0.2s; }
+.service-option__label { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 700; font-size: 1.02rem; }
+.service-option__label .icon { color: var(--gold); }
+.service-option__hours { font-size: 0.8rem; color: var(--muted); }
+.service-option__state { font-size: 0.78rem; font-weight: 600; color: #b8dba6; min-height: 1.2em; }
+.service-option.is-blocked .service-option__state { color: #f5b3b8; }
+.service-option.is-blocked .service-option__box { border-style: dashed; }
+.service-option input:checked + .service-option__box { border-color: var(--gold); background: rgba(224, 168, 79, 0.12); box-shadow: 0 0 0 3px rgba(224, 168, 79, 0.18); }
+.service-option input:focus-visible + .service-option__box { outline: 2px solid var(--gold-2); outline-offset: 2px; }
+.was-validated .service-picker:has(input:invalid) .service-option__box { border-color: #d8636b; }
+
+.availability { padding: 1rem; border-radius: var(--radius-sm); background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line-strong); }
+.availability.is-call { background: rgba(216, 99, 107, 0.1); border-color: rgba(216, 99, 107, 0.45); }
+.availability__msg { margin: 0 0 0.75rem; font-weight: 600; }
+.availability__msg:last-child, .availability:not(.is-call) .availability__msg { margin-bottom: 0; }
+.availability .btn { flex: 1 1 auto; }
+.availability .btn small { font-weight: 500; opacity: 0.8; }
+.btn[disabled] { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+
+.booking-success { text-align: center; padding: 1rem 0.5rem; display: grid; justify-items: center; gap: 0.25rem; }
+.booking-success:focus { outline: none; }
+.booking-success__icon { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; margin-bottom: 0.5rem; background: rgba(156, 192, 138, 0.18); color: #cfe8c2; border: 1px solid rgba(156, 192, 138, 0.45); }
+.booking-success__title { font-size: 1.6rem; }
+.footer-pro { color: var(--muted); opacity: 0.45; font-size: 0.75rem; text-decoration: none; }
+.footer-pro:hover { opacity: 1; }

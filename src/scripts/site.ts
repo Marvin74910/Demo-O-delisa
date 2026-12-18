@@ -21,58 +21,8 @@ document.querySelectorAll<HTMLElement>('[data-events-list]').forEach((list) => {
 /* 2. Dates minimales */
 document.querySelectorAll<HTMLInputElement>('input[data-min-today]').forEach((i) => (i.min = today));
 
-/* 3. Pré-remplissage d'une soirée choisie */
-const minus = (time: string, minutes: number) => {
-  const [h, m] = time.split(':').map(Number);
-  let t = h * 60 + m - minutes;
-  t = Math.round(t / 30) * 30;
-  return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
-};
-
-const applySoiree = (select: HTMLSelectElement, id: string, focus = false) => {
-  const opt = Array.from(select.options).find((o) => o.value === id);
-  if (!opt) return;
-  select.value = id;
-  const form = select.form!;
-  const hint = form.querySelector<HTMLElement>('[data-soiree-hint]');
-  if (opt.dataset.date) {
-    (form.elements.namedItem('date') as HTMLInputElement).value = opt.dataset.date;
-    const time = form.elements.namedItem('heure') as HTMLSelectElement;
-    const wanted = minus(opt.dataset.start || '20:30', 60);
-    if (Array.from(time.options).some((o) => o.value === wanted)) time.value = wanted;
-    hint?.removeAttribute('hidden');
-  } else hint?.setAttribute('hidden', '');
-  select.closest('.form-card')?.classList.add('is-highlighted');
-  setTimeout(() => select.closest('.form-card')?.classList.remove('is-highlighted'), 1600);
-  if (focus) (form.elements.namedItem('nom') as HTMLInputElement)?.focus({ preventScroll: true });
-};
-
-const soireeSelect = document.querySelector<HTMLSelectElement>('[data-soiree-select]');
-if (soireeSelect) {
-  soireeSelect.addEventListener('change', () => applySoiree(soireeSelect, soireeSelect.value));
-  const fromUrl = new URLSearchParams(location.search).get('soiree');
-  if (fromUrl) applySoiree(soireeSelect, fromUrl);
-
-  // Sur la même page : défilement doux + pré-remplissage sans rechargement
-  document.querySelectorAll<HTMLAnchorElement>('[data-book-event]').forEach((a) =>
-    a.addEventListener('click', (ev) => {
-      ev.preventDefault();
-      const id = a.dataset.bookEvent!;
-      applySoiree(soireeSelect, id, true);
-      history.replaceState(null, '', `?soiree=${id}#reserver`);
-      soireeSelect.closest('.form-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    })
-  );
-}
-
-/* 4. Groupes : suggestion de la salle privée */
-document.querySelectorAll<HTMLSelectElement>('[data-guests]').forEach((s) =>
-  s.addEventListener('change', () =>
-    s.form?.querySelector('[data-group-hint]')?.toggleAttribute('hidden', !(s.value === '13+' || Number(s.value) >= 10))
-  )
-);
-
-/* 5. Envoi des formulaires : service (Formspree…) si configuré, sinon e-mail pré-rempli */
+/* 3. Formulaire de privatisation : service (Formspree…) si configuré, sinon e-mail pré-rempli
+   (le formulaire de réservation a son propre script : reservation.ts) */
 const LABELS: Record<string, string> = {
   soiree: 'Soirée', date: 'Date', heure: 'Heure', personnes: 'Personnes', nom: 'Nom', telephone: 'Téléphone',
   email: 'E-mail', message: 'Message', type_evenement: "Type d'événement",
@@ -91,8 +41,6 @@ document.querySelectorAll<HTMLFormElement>('form[data-form]').forEach((form) => 
     }
     const data = new FormData(form);
     if (data.get('_gotcha')) return; // anti-spam
-    const soireeSel = form.querySelector<HTMLSelectElement>('[data-soiree-select]');
-    if (soireeSel) data.set('soiree', soireeSel.selectedOptions[0]?.textContent?.trim() || '');
 
     const endpoint = form.dataset.endpoint;
     if (endpoint) {
@@ -123,7 +71,7 @@ document.querySelectorAll<HTMLFormElement>('form[data-form]').forEach((form) => 
   });
 });
 
-/* 6. Onglets de la carte (accessibles clavier + lien direct #onglet) */
+/* 4. Onglets de la carte (accessibles clavier + lien direct #onglet) */
 document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
   const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role=tab]'));
   const select = (tab: HTMLButtonElement, push = true) => {
@@ -150,7 +98,7 @@ document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
   if (initial) select(initial, false);
 });
 
-/* 7. Apparition douce au défilement */
+/* 5. Apparition douce au défilement */
 if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const io = new IntersectionObserver(
     (entries) => entries.forEach((en) => en.isIntersecting && (en.target.classList.add('is-in'), io.unobserve(en.target))),

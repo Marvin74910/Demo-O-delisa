@@ -19,7 +19,7 @@ export const isoDateTime = (date, time) => `${date}T${time}:00${TZ_OFFSET(date)}
 export const formatPrice = (p) =>
   typeof p === 'number' ? `${p.toFixed(p % 1 ? 2 : 0).replace('.', ',')} €` : /\d/.test(p) ? `${p} €` : p;
 
-export const formatTime = (t) => t.replace(':', 'h').replace(/h00$/, 'h');
+export const formatTime = (t) => t.replace(/^0(\d)/, '$1').replace(':', 'h').replace(/h00$/, 'h');
 
 export const formatDate = (date, opts = { weekday: 'long', day: 'numeric', month: 'long' }) =>
   new Intl.DateTimeFormat('fr-FR', { ...opts, timeZone: 'Europe/Paris' }).format(new Date(date + 'T12:00:00Z'));

@@ -1,0 +1,177 @@
+---
+/**
+ * Espace pro — gestion des réservations (réservé au restaurateur).
+ * Non listé dans le menu ni dans le sitemap, et exclu de Google (noindex).
+ */
+import '@fontsource-variable/fraunces';
+import '@fontsource-variable/inter';
+import '../styles/global.css';
+import '../styles/admin.css';
+import Icon from '../components/Icon.astro';
+import BookingConfig from '../components/BookingConfig.astro';
+import { adminPinHash } from '../lib/booking/serverConfig.mjs';
+import { booking } from '../data/siteData.mjs';
+import { upcomingEvents, formatDate, formatTime } from '../lib/helpers.mjs';
+const events = upcomingEvents();
+// L'indice du code n'est affiché qu'en mode démo avec le code par défaut
+const showDemoPin = booking.demoSeed && String(booking.adminPin) === '1234';
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Espace pro — Réservations O'deli'sa</title>
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="theme-color" content="#16110d" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body class="pro" data-pin-hash={adminPinHash()}>
+    <BookingConfig />
+
+    <!-- ===== Connexion ===== -->
+    <section class="pro-login" data-login hidden>
+      <form class="pro-login__card" data-login-form>
+        <span class="brand__mark" aria-hidden="true">O’</span>
+        <h1 class="pro-login__title">Espace pro</h1>
+        <p class="muted">Gestion des réservations O’deli’sa</p>
+        <label for="pin" class="sr-only">Code d’accès</label>
+        <input id="pin" name="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Code d’accès" required autofocus />
+        <button class="btn btn--gold btn--block btn--lg" type="submit">Se connecter</button>
+        <p class="pro-login__error" role="alert" data-login-error></p>
+        <p class="pro-login__hint">{showDemoPin && <>Démo : code <code>{booking.adminPin}</code> · </>}<a href="/">Retour au site</a></p>
+      </form>
+    </section>
+
+    <!-- ===== Application ===== -->
+    <div class="pro-app" data-app hidden>
+      <header class="pro-bar">
+        <div class="pro-bar__brand">
+          <span class="brand__mark" aria-hidden="true">O’</span>
+          <div>
+            <p class="pro-bar__title">Réservations</p>
+            <p class="pro-bar__clock" data-clock></p>
+          </div>
+        </div>
+        <div class="pro-bar__actions">
+          <button class="btn btn--gold btn--sm" type="button" data-open-add><Icon name="plus" size={16} /> <span>Ajouter</span></button>
+          <button class="pro-icon-btn" type="button" data-open-settings aria-label="Réglages de capacité"><Icon name="settings" size={20} /></button>
+          <button class="pro-icon-btn" type="button" data-logout aria-label="Se déconnecter" title="Se déconnecter"><Icon name="logout" size={20} /></button>
+        </div>
+      </header>
+
+      <div class="pro-demo">
+        <p><strong>Mode démo</strong> · les réservations sont enregistrées dans ce navigateur uniquement.</p>
+        <button type="button" class="pro-link" data-reset>Réinitialiser les données de démo</button>
+      </div>
+
+      <nav class="pro-toolbar" aria-label="Filtres">
+        <div class="pro-filters" role="tablist">
+          <button role="tab" data-filter="upcoming" aria-selected="true">À venir</button>
+          <button role="tab" data-filter="today" aria-selected="false">Aujourd’hui</button>
+          <button role="tab" data-filter="all" aria-selected="false">Toutes</button>
+          <button role="tab" data-filter="past" aria-selected="false">Passées</button>
+        </div>
+        <label class="pro-goto">
+          <span class="sr-only">Afficher un jour précis</span>
+          <Icon name="calendar" size={16} />
+          <input type="date" data-goto aria-label="Afficher un jour précis" />
+        </label>
+      </nav>
+
+      <div class="pro-summary" data-summary></div>
+      <main class="pro-days" data-days aria-live="polite"></main>
+
+      <button class="pro-logout-bottom pro-link" type="button" data-logout>Se déconnecter</button>
+      <div class="pro-toast" role="status" aria-live="polite" data-toast></div>
+    </div>
+
+    <!-- ===== Ajout manuel (réservation par téléphone) ===== -->
+    <dialog class="pro-dialog" data-add-dialog aria-labelledby="add-title">
+      <form class="form" data-add-form method="dialog" novalidate>
+        <div class="pro-dialog__head field--full">
+          <h2 id="add-title">Nouvelle réservation</h2>
+          <button type="button" class="pro-icon-btn" data-close aria-label="Fermer"><Icon name="close" size={20} /></button>
+        </div>
+        <div class="field">
+          <label for="a-date">Date *</label>
+          <input id="a-date" type="date" name="date" required />
+        </div>
+        <div class="field">
+          <label for="a-service">Service *</label>
+          <select id="a-service" name="service" required>
+            <option value="midi">{booking.services.midi.label}</option>
+            <option value="soir">{booking.services.soir.label}</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="a-guests">Couverts *</label>
+          <input id="a-guests" type="number" name="guests" min="1" max="200" value="2" inputmode="numeric" required />
+        </div>
+        <div class="field">
+          <label for="a-time">Heure (optionnel)</label>
+          <input id="a-time" type="time" name="time" step="900" />
+        </div>
+        <div class="field">
+          <label for="a-name">Nom *</label>
+          <input id="a-name" type="text" name="name" required />
+        </div>
+        <div class="field">
+          <label for="a-phone">Téléphone *</label>
+          <input id="a-phone" type="tel" name="phone" inputmode="tel" required />
+        </div>
+        <div class="field field--full">
+          <label for="a-event">Soirée / événement</label>
+          <select id="a-event" name="eventId">
+            <option value="">— Aucune —</option>
+            {events.map((e) => <option value={e.id} data-date={e.date}>{formatDate(e.date, { day: 'numeric', month: 'short' })} · {e.title} ({formatTime(e.start)})</option>)}
+          </select>
+        </div>
+        <div class="field field--full">
+          <label for="a-comment">Commentaire / allergies</label>
+          <textarea id="a-comment" name="comment" rows="2"></textarea>
+        </div>
+        <div class="field field--full">
+          <label for="a-status">Statut</label>
+          <select id="a-status" name="status">
+            <option value="confirmed">Confirmée</option>
+            <option value="pending">En attente</option>
+          </select>
+        </div>
+        <p class="pro-warning field--full" data-add-warning hidden></p>
+        <div class="field--full pro-dialog__foot">
+          <button type="button" class="btn btn--ghost" data-close>Annuler</button>
+          <button type="submit" class="btn btn--gold">Enregistrer</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- ===== Réglages de capacité ===== -->
+    <dialog class="pro-dialog" data-settings-dialog aria-labelledby="set-title">
+      <form class="form" data-settings-form method="dialog">
+        <div class="pro-dialog__head field--full">
+          <h2 id="set-title">Capacité par service</h2>
+          <button type="button" class="pro-icon-btn" data-close aria-label="Fermer"><Icon name="close" size={20} /></button>
+        </div>
+        <p class="muted field--full">Nombre maximal de couverts (web + téléphone). Au-delà, la réservation en ligne est bloquée.</p>
+        <div class="field">
+          <label for="s-midi">Midi</label>
+          <input id="s-midi" type="number" name="midi" min="0" max="500" inputmode="numeric" required />
+        </div>
+        <div class="field">
+          <label for="s-soir">Soir</label>
+          <input id="s-soir" type="number" name="soir" min="0" max="500" inputmode="numeric" required />
+        </div>
+        <p class="muted field--full pro-small">Valeur par défaut dans le fichier de configuration : {booking.capacity.midi} (midi) / {booking.capacity.soir} (soir).</p>
+        <div class="field--full pro-dialog__foot">
+          <button type="button" class="btn btn--ghost" data-close>Annuler</button>
+          <button type="submit" class="btn btn--gold">Enregistrer</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script>
+      import '../scripts/admin.ts';
+    </script>
+  </body>
+</html>
