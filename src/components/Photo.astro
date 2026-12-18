@@ -1,0 +1,28 @@
+---
+/**
+ * Emplacement photo. Si `src` est fourni (ex. '/images/salle.jpg' placé dans /public/images),
+ * la vraie photo s'affiche ; sinon un visuel d'ambiance de démonstration est rendu.
+ */
+import Icon from './Icon.astro';
+interface Props {
+  src?: string | null;
+  alt: string;
+  icon?: string;
+  label?: string;
+  tone?: 'amber' | 'wine' | 'night' | 'olive';
+  ratio?: string;
+  class?: string;
+  eager?: boolean;
+}
+const { src, alt, icon = 'utensils', label, tone = 'amber', ratio = '4 / 3', class: cls = '', eager = false } = Astro.props;
+---
+{src ? (
+  <img class={`photo ${cls}`} src={src} alt={alt} style={`aspect-ratio:${ratio}`} loading={eager ? 'eager' : 'lazy'} decoding="async" width="800" height="600" />
+) : (
+  <div class={`photo photo--placeholder photo--${tone} ${cls}`} style={`aspect-ratio:${ratio}`} role="img" aria-label={alt}>
+    <span class="photo__glow" aria-hidden="true"></span>
+    <span class="photo__bulbs" aria-hidden="true"></span>
+    <Icon name={icon} size={56} class="photo__icon" />
+    {label && <span class="photo__label">{label}</span>}
+  </div>
+)}

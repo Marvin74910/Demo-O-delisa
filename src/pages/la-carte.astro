@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import MenuTabs from '../components/MenuTabs.astro';
+import Icon from '../components/Icon.astro';
+import { site, menuSchema, breadcrumbSchema } from '../lib/helpers.mjs';
+const crumbs = [{ name: 'La Carte', path: '/la-carte/' }];
+---
+<Base
+  title="La Carte — Restaurant O'deli'sa à Clarafond-Arcine | Plats maison, végétarien & Happy Hour près de Valserhône"
+  description="Découvrez la carte d'O'deli'sa à Clarafond-Arcine : plats maison, burgers, tartiflette, options végétariennes, planches & happy hour, goûter et cocktails. 20–30 € par personne, à 10 min de Valserhône et Frangy."
+  schema={[menuSchema(), breadcrumbSchema(crumbs)]}
+>
+  <PageHero eyebrow="Cuisine maison · 20–30 € / pers." title="La carte du restaurant&nbsp;: plats maison, végétarien &amp; happy hour" crumbs={crumbs}>
+    <p>Une cuisine de bistrot généreuse, préparée sur place, pensée pour se régaler avant un spectacle comme pour un déjeuner entre collègues. Comptez <strong>20 à 30 € par personne</strong>.</p>
+    <ul class="pill-row" slot="actions">
+      <li class="pill"><Icon name="leaf" size={16} /> Options végétariennes</li>
+      <li class="pill"><Icon name="chef" size={16} /> Fait maison</li>
+      <li class="pill"><Icon name="glass" size={16} /> {site.happyHour.label} · {site.happyHour.when}</li>
+      <li class="pill"><Icon name="cake" size={16} /> {site.gouter.label} · {site.gouter.when}</li>
+    </ul>
+  </PageHero>
+
+  <section class="section section--tight">
+    <div class="container">
+      <MenuTabs />
+      <p class="muted menu-note">Carte susceptible d’évoluer selon les saisons et les arrivages. Allergènes : demandez-nous, nous adaptons volontiers. Prix nets en euros, service compris.</p>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <div class="container cta-band__inner">
+      <h2 class="cta-band__title">Envie de goûter tout ça ?</h2>
+      <div class="btn-row">
+        <a href="/reservation/" class="btn btn--gold btn--lg">Réserver une table</a>
+        <a href="/soirees-comedy-club/" class="btn btn--ghost btn--lg">Dîner-spectacle : voir l’agenda</a>
+      </div>
+    </div>
+  </section>
+</Base>

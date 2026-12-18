@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import ReservationForm from '../components/ReservationForm.astro';
+import Icon from '../components/Icon.astro';
+import { site, groupedHours, telHref, breadcrumbSchema } from '../lib/helpers.mjs';
+const crumbs = [{ name: 'Réserver une table', path: '/reservation/' }];
+---
+<Base
+  title="Réserver une table — O'deli'sa, restaurant & Comedy Club à Clarafond-Arcine"
+  description="Réservez votre table chez O'deli'sa à Clarafond-Arcine, près de Valserhône et Frangy : déjeuner, happy hour, dîner ou soirée stand-up. Réponse rapide, ou appelez-nous directement."
+  schema={[breadcrumbSchema(crumbs)]}
+>
+  <PageHero eyebrow="Réservation" title="Réserver une table chez O’deli’sa" crumbs={crumbs}>
+    <p>Déjeuner, happy hour, dîner ou soirée spectacle : indiquez-nous vos envies, on s’occupe du reste.</p>
+  </PageHero>
+  <section class="section section--tight">
+    <div class="container split">
+      <ReservationForm heading="Votre demande de réservation" />
+      <aside class="info-card">
+        <h2 class="section-title section-title--sm">Plus rapide : appelez-nous</h2>
+        <a class="btn btn--gold btn--block" href={telHref}><Icon name="phone" size={18} /> {site.phone}</a>
+        <h3 class="footer-title">Horaires</h3>
+        <ul class="hours-list">
+          {groupedHours().map((g) => <li><span>{g.days}</span><span class={g.closed ? 'muted' : ''}>{g.text}</span></li>)}
+        </ul>
+        <p class="muted">Groupe de plus de 12 personnes ? <a href="/privatisation-salle-privee/">Découvrez la salle privée</a>.</p>
+      </aside>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,32 @@
+---
+import Icon from './Icon.astro';
+import RatingBadge from './RatingBadge.astro';
+import { reviews } from '../data/siteData.mjs';
+import { site } from '../lib/helpers.mjs';
+---
+<section class="section section--alt reviews" aria-labelledby="avis-title">
+  <div class="container">
+    <div class="section-head section-head--row">
+      <div>
+        <p class="eyebrow">Ils en parlent mieux que nous</p>
+        <h2 id="avis-title" class="section-title">Avis clients : 4,8★ sur Google, de Valserhône à Saint-Julien</h2>
+      </div>
+      <RatingBadge large />
+    </div>
+  </div>
+  <div class="reviews__track" tabindex="0" aria-label="Avis clients (faites défiler)">
+    {reviews.items.map((r) => (
+      <figure class="review-card reveal">
+        <div class="review-card__stars" aria-label={`${r.rating} étoiles sur 5`}>
+          {Array.from({ length: 5 }, (_, i) => <Icon name="star" size={16} class={i < r.rating ? '' : 'is-off'} />)}
+        </div>
+        <blockquote>{`«\u00a0${r.text}\u00a0»`}</blockquote>
+        <figcaption><strong>{r.author}</strong> <span class="muted">· {r.from}</span></figcaption>
+      </figure>
+    ))}
+  </div>
+  <div class="container reviews__foot">
+    <a class="btn btn--ghost" href={site.rating.googleUrl} target="_blank" rel="noopener">Lire les {site.rating.count} avis sur Google <Icon name="arrow" size={18} /></a>
+    {reviews.demo && <p class="demo-note">Avis présentés à titre d'exemple — à remplacer par de vrais avis clients.</p>}
+  </div>
+</section>

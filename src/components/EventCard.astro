@@ -1,0 +1,29 @@
+---
+import Icon from './Icon.astro';
+import { dateParts, formatDate, formatTime, formatPrice } from '../lib/helpers.mjs';
+interface Props { event: any; headingLevel?: 'h2' | 'h3'; bookingHref?: string }
+const { event: e, headingLevel = 'h3', bookingHref } = Astro.props;
+const p = dateParts(e.date);
+const H = headingLevel;
+// Sur la page agenda, le bouton défile vers le formulaire ; ailleurs il y renvoie.
+const href = bookingHref ?? `/soirees-comedy-club/?soiree=${e.id}#reserver`;
+---
+<article class="event-card" id={e.id} data-event-date={e.date} style={`--accent:${e.typeInfo.color}`}>
+  <div class="event-card__date" aria-hidden="true">
+    <span class="event-card__weekday">{p.weekday}</span>
+    <span class="event-card__day">{p.day}</span>
+    <span class="event-card__month">{p.month}</span>
+  </div>
+  <div class="event-card__body">
+    <p class="event-card__type"><Icon name={e.typeInfo.icon} size={16} /> {e.typeInfo.label}</p>
+    <H class="event-card__title">{e.title}</H>
+    <p class="event-card__meta">
+      <time datetime={`${e.date}T${e.start}`}>{formatDate(e.date)} · {formatTime(e.start)}{e.end && ` – ${formatTime(e.end)}`}</time>
+      <span class="event-card__price">{e.price ? `Entrée ${formatPrice(e.price)}` : 'Entrée libre'}</span>
+    </p>
+    <p class="event-card__desc">{e.description}</p>
+    <a class="btn btn--gold btn--block-mobile" href={href} data-book-event={e.id}>
+      Réserver ma table pour cette soirée <Icon name="arrow" size={18} />
+    </a>
+  </div>
+</article>

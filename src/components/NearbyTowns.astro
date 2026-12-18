@@ -1,0 +1,23 @@
+---
+import Icon from './Icon.astro';
+import { nearbyTowns } from '../data/siteData.mjs';
+import { mapsDirectionsUrl } from '../lib/helpers.mjs';
+interface Props { headingLevel?: 'h2' | 'h3'; compact?: boolean }
+const { headingLevel = 'h2', compact = false } = Astro.props;
+const H = headingLevel;
+const towns = compact ? nearbyTowns.slice(0, 6) : nearbyTowns;
+---
+<div class="towns">
+  <H class="section-title">À quelques minutes de chez vous</H>
+  <p class="muted towns__lead">Idéalement situé entre Valserhône, Frangy et le Genevois. Temps de trajet indicatifs en voiture :</p>
+  <ul class="towns__grid">
+    {towns.map((t) => (
+      <li class="town-chip">
+        <span class="town-chip__time"><Icon name="car" size={16} /> {t.minutes} min</span>
+        <span class="town-chip__name">{t.name}</span>
+        {!compact && t.note && <span class="town-chip__note">{t.note}</span>}
+      </li>
+    ))}
+  </ul>
+  <a class="btn btn--gold" href={mapsDirectionsUrl} target="_blank" rel="noopener"><Icon name="pin" size={18} /> Itinéraire Google Maps</a>
+</div>

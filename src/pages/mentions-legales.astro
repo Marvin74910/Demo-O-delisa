@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { site, fullAddress } from '../lib/helpers.mjs';
+---
+<Base title="Mentions légales — O'deli'sa, Clarafond-Arcine" description="Mentions légales et politique de confidentialité du site d'O'deli'sa, restaurant et comedy club à Clarafond-Arcine.">
+  <PageHero title="Mentions légales" />
+  <section class="section section--tight">
+    <div class="container narrow prose">
+      <h2>Éditeur du site</h2>
+      <p>{site.name} — {fullAddress}<br />Téléphone : {site.phone} — E-mail : {site.email}<br />
+      <em>[Raison sociale, forme juridique, SIRET, directeur de la publication : à compléter]</em></p>
+      <h2>Hébergement</h2>
+      <p><em>[Nom et adresse de l'hébergeur : à compléter]</em></p>
+      <h2>Données personnelles</h2>
+      <p>Les informations transmises via les formulaires (nom, téléphone, e-mail, message) servent uniquement à traiter votre demande de réservation ou de privatisation. Elles ne sont ni cédées ni utilisées à des fins commerciales. Vous pouvez demander leur suppression à {site.email}.</p>
+      <h2>Cookies</h2>
+      <p>Ce site n'utilise aucun cookie de suivi publicitaire. La carte d'accès est fournie par Google Maps.</p>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,86 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import PrivateForm from '../components/PrivateForm.astro';
+import Photo from '../components/Photo.astro';
+import Icon from '../components/Icon.astro';
+import { site, telHref, breadcrumbSchema, faqSchema } from '../lib/helpers.mjs';
+const crumbs = [{ name: 'Privatisation & Groupes', path: '/privatisation-salle-privee/' }];
+const occasions = [
+  { icon: 'cake', title: 'Anniversaires', text: '30, 40, 50 ans ou anniversaire surprise : gâteau, déco et, pourquoi pas, un humoriste ou un karaoké rien que pour vous.' },
+  { icon: 'briefcase', title: "Repas d'entreprise", text: 'Repas de fin d’année, séminaire, afterwork ou pot de départ pour les entreprises de Valserhône, Frangy et du Genevois.' },
+  { icon: 'users', title: 'Associations & clubs', text: 'Assemblées générales, repas de club sportif ou d’association : menus groupes adaptés à votre budget.' },
+  { icon: 'heart', title: 'Soirées privées & familles', text: 'Baptêmes, communions, enterrements de vie de célibataire ou retrouvailles entre amis.' },
+];
+const faqs = [
+  { q: 'Combien de personnes peut accueillir la salle privée ?', a: 'La salle à manger privée accueille les groupes à partir de 8 personnes. Pour les grands effectifs, nous pouvons privatiser tout le restaurant : contactez-nous pour connaître la capacité selon votre format (repas assis ou cocktail).' },
+  { q: 'Peut-on avoir un spectacle pendant notre événement ?', a: 'Oui : stand-up, musicien live ou karaoké peuvent être organisés pour votre groupe. Précisez-le dans votre demande, nous vous ferons une proposition.' },
+  { q: 'Proposez-vous des menus végétariens pour les groupes ?', a: 'Oui, chaque menu groupe peut inclure des options végétariennes, et nous adaptons les plats aux allergies signalées à l’avance.' },
+  { q: 'Où se trouve le restaurant ?', a: `Au ${site.address.street}, ${site.address.postalCode} ${site.address.city}, à environ 10 minutes de Valserhône et de Frangy, et à 7 minutes de l'A40.` },
+];
+---
+<Base
+  title="Salle privée & privatisation près de Valserhône et Frangy — Anniversaires, repas d'entreprise | O'deli'sa"
+  description="Privatisez la salle à manger privée d'O'deli'sa à Clarafond-Arcine pour un anniversaire, repas d'entreprise, association ou soirée privée. Menus groupes, spectacle sur demande, devis sous 24 h. À 10 min de Valserhône et Frangy."
+  schema={[breadcrumbSchema(crumbs), faqSchema(faqs)]}
+>
+  <PageHero eyebrow="Privatisation & Groupes" title="Salle privée pour vos anniversaires, repas d’entreprise et soirées près de Valserhône" crumbs={crumbs}>
+    <p>Une salle à manger privée, une équipe aux petits soins et une scène à disposition : offrez à vos invités un moment dont ils parleront longtemps, à 10 minutes de Valserhône et de Frangy.</p>
+    <div class="btn-row" slot="actions">
+      <a href="#demande-privatisation" class="btn btn--gold btn--lg">Demander un devis</a>
+      <a href={telHref} class="btn btn--ghost btn--lg"><Icon name="phone" size={18} /> {site.phone}</a>
+    </div>
+  </PageHero>
+
+  <section class="section" aria-labelledby="occasions-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Pour toutes les occasions</p>
+        <h2 id="occasions-title" class="section-title">Un lieu pour fêter, réunir et remercier</h2>
+      </div>
+      <div class="format-grid">
+        {occasions.map((o) => (
+          <article class="format-card reveal">
+            <span class="format-card__icon"><Icon name={o.icon} size={26} /></span>
+            <h3>{o.title}</h3>
+            <p>{o.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="salle-title">
+    <div class="container split split--center">
+      <Photo alt="Salle à manger privée du restaurant O'deli'sa dressée pour un groupe" icon="users" tone="night" label="Photo de la salle privée à venir" ratio="4 / 3" />
+      <div>
+        <p class="eyebrow">La salle privée</p>
+        <h2 id="salle-title" class="section-title">Un espace rien qu’à vous, menu et ambiance sur mesure</h2>
+        <ul class="checklist checklist--lg">
+          <li><Icon name="check" size={18} /> Salle à manger privée, au calme ou côté scène</li>
+          <li><Icon name="check" size={18} /> Menus groupes de 20 à 30 € / pers., options végétariennes</li>
+          <li><Icon name="check" size={18} /> Apéritif, planches à partager et cocktails</li>
+          <li><Icon name="check" size={18} /> Animation possible : stand-up, concert, karaoké</li>
+          <li><Icon name="check" size={18} /> Devis personnalisé sous 24 h, sans engagement</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container split">
+      <div>
+        <h2 class="section-title section-title--sm">Questions fréquentes</h2>
+        <div class="faq">
+          {faqs.map((f) => (
+            <details class="faq__item">
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+      <PrivateForm />
+    </div>
+  </section>
+</Base>

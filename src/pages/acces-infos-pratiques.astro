@@ -1,0 +1,92 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import NearbyTowns from '../components/NearbyTowns.astro';
+import Icon from '../components/Icon.astro';
+import { site, fullAddress, groupedHours, mapsDirectionsUrl, mapsEmbedUrl, telHref, breadcrumbSchema, faqSchema } from '../lib/helpers.mjs';
+import { nearbyTowns } from '../data/siteData.mjs';
+const crumbs = [{ name: 'Accès & Infos pratiques', path: '/acces-infos-pratiques/' }];
+const t = Object.fromEntries(nearbyTowns.map((x) => [x.name, x.minutes]));
+const faqs = [
+  { q: 'Quel restaurant près de Valserhône pour une soirée stand-up ?', a: `O'deli'sa, à Clarafond-Arcine, est à environ ${t['Valserhône']} minutes de Valserhône (Bellegarde-sur-Valserine). Le restaurant accueille régulièrement des scènes ouvertes stand-up, matchs d'impro, concerts et karaoké.` },
+  { q: 'Comment venir depuis Frangy ?', a: `Comptez environ ${t['Frangy']} minutes en voiture depuis Frangy pour rejoindre le ${site.address.street} à Clarafond-Arcine.` },
+  { q: 'Le restaurant est-il proche de l’autoroute A40 ?', a: 'Oui, la sortie A40 Valserhône / Éloise est à environ 7 minutes : idéal pour une pause déjeuner ou un dîner sur la route entre Genève et Mâcon.' },
+  { q: 'Quels sont les horaires du restaurant ?', a: groupedHours().map((g) => `${g.days} : ${g.text}`).join(' · ') + '.' },
+  { q: 'Y a-t-il des plats végétariens ?', a: 'Oui, la carte propose plusieurs plats et planches végétariens, signalés par un badge « Option végétarienne ».' },
+];
+---
+<Base
+  title="Accès, horaires & itinéraire — O'deli'sa, restaurant à Clarafond-Arcine près de Valserhône, Frangy et Valleiry"
+  description={`O'deli'sa, ${fullAddress} : horaires, téléphone et itinéraire. À 10 min de Valserhône et Frangy, 12 min de Valleiry, proche de Vulbens, Éloise, Saint-Julien-en-Genevois et de l'A40.`}
+  schema={[breadcrumbSchema(crumbs), faqSchema(faqs)]}
+>
+  <PageHero eyebrow="Accès & infos pratiques" title="Restaurant à Clarafond-Arcine, à 10 minutes de Valserhône et Frangy" crumbs={crumbs}>
+    <p><strong>{fullAddress}</strong> — en Haute-Savoie, entre le Vuache, le Rhône et Valserhône.</p>
+    <div class="btn-row" slot="actions">
+      <a class="btn btn--gold btn--lg" href={mapsDirectionsUrl} target="_blank" rel="noopener"><Icon name="pin" size={20} /> Itinéraire Google Maps</a>
+      <a class="btn btn--ghost btn--lg" href={telHref}><Icon name="phone" size={20} /> Appeler le {site.phone}</a>
+    </div>
+  </PageHero>
+
+  <section class="section section--tight">
+    <div class="container infos-grid">
+      <div class="info-card">
+        <h2 class="section-title section-title--sm">Horaires d’ouverture</h2>
+        <ul class="hours-list">
+          {groupedHours().map((g) => <li><span>{g.days}</span><span class={g.closed ? 'muted' : ''}>{g.text}</span></li>)}
+        </ul>
+        <ul class="info-lines">
+          <li><Icon name="glass" /> {site.happyHour.label} : {site.happyHour.when}</li>
+          <li><Icon name="cake" /> {site.gouter.label} : {site.gouter.when}</li>
+          <li><Icon name="mic" /> {site.hoursNote}</li>
+        </ul>
+        <h2 class="section-title section-title--sm">Contact</h2>
+        <ul class="info-lines">
+          <li><Icon name="pin" /> <address>{fullAddress}</address></li>
+          <li><Icon name="phone" /> <a href={telHref}>{site.phone}</a></li>
+          <li><Icon name="mail" /> <a href={`mailto:${site.email}`}>{site.email}</a></li>
+        </ul>
+      </div>
+      <div class="map-card">
+        <iframe
+          title={`Plan d'accès — ${site.name}, ${fullAddress}`}
+          src={mapsEmbedUrl}
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen
+        ></iframe>
+        <a class="btn btn--gold btn--block" href={mapsDirectionsUrl} target="_blank" rel="noopener"><Icon name="car" size={18} /> Lancer l’itinéraire</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-label="Temps de trajet">
+    <div class="container">
+      <NearbyTowns />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container narrow">
+      <h2 class="section-title">Votre restaurant et comedy club près de chez vous</h2>
+      <div class="prose">
+        <h3>Restaurant près de Valserhône (Bellegarde-sur-Valserine)</h3>
+        <p>À une dizaine de minutes de Valserhône, O’deli’sa est l’adresse idéale pour un déjeuner en semaine, un happy hour après le travail ou une soirée stand-up le week-end, sans les embouteillages du centre.</p>
+        <h3>Restaurant près de Frangy et du Val des Usses</h3>
+        <p>Depuis Frangy, il suffit de 10 minutes pour rejoindre Clarafond-Arcine : cuisine maison, options végétariennes et salle privée pour vos repas de famille ou d’association.</p>
+        <h3>Sortie entre amis près de Valleiry, Vulbens et Saint-Julien-en-Genevois</h3>
+        <p>Concerts live, karaoké et matchs d’impro : une vraie scène de café-théâtre à deux pas du Genevois, à environ 12 minutes de Valleiry et 20 minutes de Saint-Julien-en-Genevois.</p>
+      </div>
+
+      <h2 class="section-title section-title--sm">Questions fréquentes</h2>
+      <div class="faq">
+        {faqs.map((f) => (
+          <details class="faq__item">
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>

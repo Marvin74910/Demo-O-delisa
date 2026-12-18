@@ -1,0 +1,15 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../lib/helpers.mjs';
+interface Props { large?: boolean }
+const { large = false } = Astro.props;
+const v = site.rating.value.toString().replace('.', ',');
+---
+<a class={`rating-badge ${large ? 'rating-badge--lg' : ''}`} href={site.rating.googleUrl} target="_blank" rel="noopener"
+   aria-label={`Noté ${v} sur 5 sur Google, ${site.rating.count} avis`}>
+  <span class="rating-badge__score">{v}</span>
+  <span class="rating-badge__stars" aria-hidden="true">
+    {[1, 2, 3, 4, 5].map(() => <Icon name="star" size={large ? 18 : 15} />)}
+  </span>
+  <span class="rating-badge__count">{site.rating.count} avis Google</span>
+</a>

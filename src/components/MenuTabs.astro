@@ -1,0 +1,46 @@
+---
+import { menu, menuTags } from '../data/siteData.mjs';
+import { formatPrice } from '../lib/helpers.mjs';
+---
+<div class="menu-tabs" data-tabs>
+  <div class="menu-tabs__list" role="tablist" aria-label="Rubriques de la carte">
+    {menu.map((tab, i) => (
+      <button type="button" role="tab" id={`tab-${tab.id}`} data-slug={tab.id} aria-controls={`panel-${tab.id}`}
+              aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="menu-tabs__tab">
+        {tab.label}
+      </button>
+    ))}
+  </div>
+
+  {menu.map((tab, i) => (
+    <section role="tabpanel" id={`panel-${tab.id}`} aria-labelledby={`tab-${tab.id}`} hidden={i !== 0} class="menu-panel" tabindex="0">
+      <h2 class="menu-panel__title">{tab.label}</h2>
+      <p class="menu-panel__intro">{tab.intro}</p>
+      <div class="menu-panel__grid">
+        {tab.sections.map((s) => (
+          <div class="menu-section">
+            <h3 class="menu-section__title">{s.title}</h3>
+            <ul class="menu-items">
+              {s.items.map((it) => (
+                <li class="menu-item">
+                  <div class="menu-item__row">
+                    <span class="menu-item__name">{it.name}</span>
+                    <span class="menu-item__dots" aria-hidden="true"></span>
+                    <span class="menu-item__price">{formatPrice(it.price)}</span>
+                  </div>
+                  {it.desc && <p class="menu-item__desc">{it.desc}</p>}
+                  {it.tags.length > 0 && (
+                    <ul class="badges" aria-label="Particularités">
+                      {it.tags.map((t) => <li class={`badge badge--${t}`}>{menuTags[t]?.label ?? t}</li>)}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  ))}
+</div>
+<noscript><style>.menu-panel[hidden]{display:block!important}.menu-tabs__list{display:none}</style></noscript>

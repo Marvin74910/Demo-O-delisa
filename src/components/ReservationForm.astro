@@ -1,0 +1,80 @@
+---
+import Icon from './Icon.astro';
+import { site, upcomingEvents, formatDate, formatTime, telHref } from '../lib/helpers.mjs';
+interface Props { id?: string; heading?: string; headingLevel?: 'h2' | 'h3' }
+const { id = 'reserver', heading = 'Réserver une table', headingLevel = 'h2' } = Astro.props;
+const H = headingLevel;
+const events = upcomingEvents();
+const times: string[] = [];
+for (let m = 11 * 60 + 30; m <= 21 * 60 + 30; m += 30) {
+  times.push(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
+}
+---
+<section class="form-card" id={id} aria-labelledby={`${id}-title`}>
+  <div class="form-card__head">
+    <H id={`${id}-title`} class="form-card__title">{heading}</H>
+    <p class="muted">Réponse rapide par téléphone ou e-mail. Pour une table ce soir, le plus simple reste de
+      <a href={telHref}>nous appeler au {site.phone}</a>.</p>
+  </div>
+
+  <form class="form" data-form="reservation" data-endpoint={site.formEndpoint} data-email={site.email}
+        action={site.formEndpoint || `mailto:${site.email}`} method="post" novalidate>
+    <input type="hidden" name="_subject" value="Nouvelle demande de réservation — site O'deli'sa" />
+    <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+    <div class="field field--full">
+      <label for={`${id}-soiree`}>Soirée / occasion</label>
+      <select id={`${id}-soiree`} name="soiree" data-soiree-select>
+        <option value="">Repas simple (sans spectacle)</option>
+        {events.map((e) => (
+          <option value={e.id} data-date={e.date} data-start={e.start}>
+            {formatDate(e.date, { day: 'numeric', month: 'short' })} · {e.title} ({formatTime(e.start)})
+          </option>
+        ))}
+      </select>
+      <p class="field__hint" data-soiree-hint hidden><Icon name="sparkle" size={14} /> Date et heure ajustées pour dîner avant le spectacle.</p>
+    </div>
+
+    <div class="field">
+      <label for={`${id}-date`}>Date <span aria-hidden="true">*</span></label>
+      <input id={`${id}-date`} type="date" name="date" required data-min-today />
+    </div>
+    <div class="field">
+      <label for={`${id}-time`}>Heure <span aria-hidden="true">*</span></label>
+      <select id={`${id}-time`} name="heure" required>
+        <option value="">Choisir</option>
+        {times.map((t) => <option value={t}>{formatTime(t)}</option>)}
+      </select>
+    </div>
+    <div class="field">
+      <label for={`${id}-guests`}>Nombre de personnes <span aria-hidden="true">*</span></label>
+      <select id={`${id}-guests`} name="personnes" required data-guests>
+        {Array.from({ length: 12 }, (_, i) => i + 1).map((n) => <option value={n} selected={n === 2}>{n} {n > 1 ? 'personnes' : 'personne'}</option>)}
+        <option value="13+">13 personnes et plus</option>
+      </select>
+      <p class="field__hint" data-group-hint hidden>Pour un groupe, découvrez notre <a href="/privatisation-salle-privee/">salle privée</a>.</p>
+    </div>
+    <div class="field">
+      <label for={`${id}-name`}>Nom <span aria-hidden="true">*</span></label>
+      <input id={`${id}-name`} type="text" name="nom" autocomplete="name" required />
+    </div>
+    <div class="field">
+      <label for={`${id}-phone`}>Téléphone <span aria-hidden="true">*</span></label>
+      <input id={`${id}-phone`} type="tel" name="telephone" autocomplete="tel" inputmode="tel" required />
+    </div>
+    <div class="field">
+      <label for={`${id}-email`}>E-mail</label>
+      <input id={`${id}-email`} type="email" name="email" autocomplete="email" />
+    </div>
+    <div class="field field--full">
+      <label for={`${id}-msg`}>Message (allergies, anniversaire, chaise bébé…)</label>
+      <textarea id={`${id}-msg`} name="message" rows="3"></textarea>
+    </div>
+
+    <div class="field--full form__footer">
+      <button type="submit" class="btn btn--gold btn--lg">Envoyer ma demande <Icon name="arrow" size={18} /></button>
+      <p class="form__legal">Votre réservation est confirmée par notre équipe. Vos données servent uniquement à traiter votre demande.</p>
+    </div>
+    <div class="form__status" role="status" aria-live="polite" data-status></div>
+  </form>
+</section>

@@ -1,0 +1,53 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../lib/helpers.mjs';
+const types = ['Anniversaire', "Repas d'entreprise / séminaire", 'Association / club', 'Soirée privée', 'Fête de famille (baptême, communion…)', 'Pot de départ', 'Autre'];
+---
+<section class="form-card" id="demande-privatisation" aria-labelledby="priv-title">
+  <div class="form-card__head">
+    <h2 id="priv-title" class="form-card__title">Demander un devis de privatisation</h2>
+    <p class="muted">Réponse sous 24 h avec une proposition de menu adaptée à votre budget.</p>
+  </div>
+  <form class="form" data-form="privatisation" data-endpoint={site.formEndpoint} data-email={site.email}
+        action={site.formEndpoint || `mailto:${site.email}`} method="post" novalidate>
+    <input type="hidden" name="_subject" value="Demande de privatisation / groupe — site O'deli'sa" />
+    <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+    <div class="field">
+      <label for="priv-date">Date souhaitée <span aria-hidden="true">*</span></label>
+      <input id="priv-date" type="date" name="date" required data-min-today />
+    </div>
+    <div class="field">
+      <label for="priv-guests">Nombre de personnes <span aria-hidden="true">*</span></label>
+      <input id="priv-guests" type="number" name="personnes" min="8" max="200" inputmode="numeric" placeholder="ex. 25" required />
+    </div>
+    <div class="field field--full">
+      <label for="priv-type">Type d'événement <span aria-hidden="true">*</span></label>
+      <select id="priv-type" name="type_evenement" required>
+        <option value="">Choisir</option>
+        {types.map((t) => <option>{t}</option>)}
+      </select>
+    </div>
+    <div class="field">
+      <label for="priv-name">Nom / Société <span aria-hidden="true">*</span></label>
+      <input id="priv-name" type="text" name="nom" autocomplete="name" required />
+    </div>
+    <div class="field">
+      <label for="priv-phone">Téléphone <span aria-hidden="true">*</span></label>
+      <input id="priv-phone" type="tel" name="telephone" autocomplete="tel" inputmode="tel" required />
+    </div>
+    <div class="field field--full">
+      <label for="priv-email">E-mail <span aria-hidden="true">*</span></label>
+      <input id="priv-email" type="email" name="email" autocomplete="email" required />
+    </div>
+    <div class="field field--full">
+      <label for="priv-msg">Votre projet</label>
+      <textarea id="priv-msg" name="message" rows="4" placeholder="Budget, horaires, menu, spectacle souhaité (stand-up, concert, karaoké)…"></textarea>
+    </div>
+    <div class="field--full form__footer">
+      <button type="submit" class="btn btn--gold btn--lg">Recevoir ma proposition <Icon name="arrow" size={18} /></button>
+      <p class="form__legal">Sans engagement. Vos données servent uniquement à traiter votre demande.</p>
+    </div>
+    <div class="form__status" role="status" aria-live="polite" data-status></div>
+  </form>
+</section>

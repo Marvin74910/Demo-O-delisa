@@ -1,0 +1,73 @@
+---
+import '@fontsource-variable/fraunces';
+import '@fontsource-variable/inter';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import { site, restaurantSchema, telHref } from '../lib/helpers.mjs';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Blocs JSON-LD supplémentaires propres à la page (événements, menu, fil d'Ariane…) */
+  schema?: object[];
+  ogImage?: string;
+}
+const { title, description, schema = [], ogImage = '/og-image.png' } = Astro.props;
+const canonical = new URL(Astro.url.pathname, site.url + '/').href;
+const ogImageUrl = new URL(ogImage, site.url + '/').href;
+const jsonLd = [restaurantSchema(), ...schema];
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#16110d" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap.xml" />
+
+    <!-- SEO local -->
+    <meta name="geo.region" content="FR-74" />
+    <meta name="geo.placename" content={site.address.city} />
+    <meta name="geo.position" content={`${site.geo.lat};${site.geo.lng}`} />
+    <meta name="ICBM" content={`${site.geo.lat}, ${site.geo.lng}`} />
+
+    <!-- Partage réseaux sociaux -->
+    <meta property="og:type" content="restaurant" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    {jsonLd.map((block) => <script type="application/ld+json" set:html={JSON.stringify(block)} />)}
+  </head>
+  <body>
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
+    <Header />
+    <main id="contenu">
+      <slot />
+    </main>
+    <Footer />
+
+    <!-- Barre d'action mobile : appeler / réserver toujours à portée de pouce -->
+    <nav class="mobile-cta" aria-label="Actions rapides">
+      <a href={telHref} class="mobile-cta__call"><Icon name="phone" size={18} /> Appeler</a>
+      <a href="/reservation/" class="mobile-cta__book"><Icon name="calendar" size={18} /> Réserver une table</a>
+    </nav>
+    <script>
+      import '../scripts/site.ts';
+    </script>
+  </body>
+</html>
