@@ -137,6 +137,29 @@ function startApp() {
   }, 60_000);
   tickClock();
   render();
+
+  // Robustesse responsive : bascule mobile ↔ ordinateur, rotation, retour d'onglet.
+  // On mesure la vraie hauteur de la barre et on redessine la liste une fois le
+  // redimensionnement terminé, pour forcer un rendu propre quel que soit le moteur.
+  syncBarHeight();
+  let resizeTimer = 0;
+  const onViewportChange = () => {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(() => {
+      syncBarHeight();
+      render();
+    }, 150);
+  };
+  window.addEventListener('resize', onViewportChange, { passive: true });
+  window.addEventListener('orientationchange', onViewportChange);
+  window.visualViewport?.addEventListener('resize', onViewportChange, { passive: true });
+  window.addEventListener('pageshow', (e) => e.persisted && onViewportChange());
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && onViewportChange());
+}
+
+function syncBarHeight() {
+  const bar = document.querySelector<HTMLElement>('.pro-bar');
+  if (bar) document.body.style.setProperty('--pro-bar-h', `${Math.ceil(bar.getBoundingClientRect().height)}px`);
 }
 
 function tickClock() {
@@ -159,7 +182,23 @@ const sortKey = (r: Reservation) => {
   return `${r.status === 'cancelled' ? 1 : 0}|${t}|${r.createdAt}`;
 };
 
-async function render() {
+let renderQueued: Promise<void> | null = null;
+let renderAgain = false;
+function render(): Promise<void> {
+  if (renderQueued) {
+    renderAgain = true;
+    return renderQueued;
+  }
+  renderQueued = (async () => {
+    do {
+      renderAgain = false;
+      await renderNow();
+    } while (renderAgain);
+  })().finally(() => (renderQueued = null));
+  return renderQueued;
+}
+
+async function renderNow() {
   const [list, settings] = await Promise.all([store.list(), store.getSettings()]);
   const now = zonedNow(cfg.timeZone);
   const today = now.date;
