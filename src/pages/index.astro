@@ -20,9 +20,15 @@ const universes = [
     points: ['Options végétariennes', 'Fait maison', 'Goûter l’après-midi'],
   },
   {
-    icon: 'mic', tone: 'wine', kicker: 'Espace café-théâtre', title: 'O’Déli’sa Comedy Club', night: true, href: '/soirees-comedy-club/', cta: 'Voir l’agenda',
-    text: 'Scène ouverte stand-up, match d’impro, concerts live et karaoké : le café-théâtre qui fait vibrer le Genevois, le Vuache et Valserhône.',
-    points: ['Stand-up & impro', 'Concerts live', 'Karaoké'],
+    icon: 'mic', tone: 'wine', night: true, title: 'Espace café-théâtre', subtitle: 'O’Déli’sa Comedy Club',
+    photo: '/images/scene-theatre-800.webp',
+    srcset: '/images/scene-theatre-800.webp 800w, /images/scene-theatre-1536.webp 1536w',
+    alt: 'La scène du café-théâtre O’Déli’sa Comedy Club : batterie, guitare basse et jeux de lumière',
+    paras: [
+      'Scène ouverte, jam sessions, impro, concerts, karaoké… Rendez-vous tous les jeudis et vendredis soir, ainsi que le samedi selon la programmation.',
+      'Envie de tester un sketch, d’improviser, de chanter, de jouer ou simplement de passer une super soirée ? Monte sur scène ou viens encourager les artistes !',
+    ],
+    button: { href: '/soirees-comedy-club/#agenda', label: 'Voir les prochaines soirées' },
   },
   {
     icon: 'users', tone: 'night', kicker: 'Groupes & événements', title: 'Privatisation & salle privée', href: '/privatisation-salle-privee/', cta: 'Organiser mon événement',
@@ -74,14 +80,20 @@ const universes = [
       </div>
       <div class="universe-grid">
         {universes.map((u) => (
-          <article class="universe-card reveal">
-            <Photo src={u.photo} alt={`${u.kicker} — ${u.title}, restaurant O'Déli'sa à Clarafond-Arcine`} icon={u.icon} tone={u.tone as any} label="Photo à venir" ratio="16 / 10" />
+          <article class={`universe-card reveal ${u.night ? 'universe-card--night' : ''}`}>
+            <Photo src={u.photo} srcset={u.srcset} sizes="(min-width: 860px) 380px, 100vw" alt={u.alt ?? `${u.kicker} — ${u.title}, restaurant O'Déli'sa à Clarafond-Arcine`} icon={u.icon} tone={u.tone as any} label="Photo à venir" ratio="16 / 10" />
             <div class="universe-card__body">
-              <p class={`card-kicker ${u.night ? 'card-kicker--night' : ''}`}>{u.kicker}</p>
+              {u.kicker && <p class="card-kicker">{u.kicker}</p>}
               <h3 class="universe-card__title">{u.title}</h3>
-              <p>{u.text}</p>
-              <ul class="checklist">{u.points.map((p) => <li><Icon name="check" size={16} /> {p}</li>)}</ul>
-              <a href={u.href} class="link-arrow">{u.cta} <Icon name="arrow" size={18} /></a>
+              {u.subtitle && <p class="universe-card__subtitle">{u.subtitle}</p>}
+              {u.text && <p>{u.text}</p>}
+              {u.paras?.map((t) => <p>{t}</p>)}
+              {u.points && <ul class="checklist">{u.points.map((p) => <li><Icon name="check" size={16} /> {p}</li>)}</ul>}
+              {u.button ? (
+                <a href={u.button.href} class="btn btn--gold universe-card__btn">{u.button.label} <Icon name="arrow" size={18} /></a>
+              ) : (
+                <a href={u.href} class="link-arrow">{u.cta} <Icon name="arrow" size={18} /></a>
+              )}
             </div>
           </article>
         ))}

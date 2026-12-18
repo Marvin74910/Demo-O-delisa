@@ -13,11 +13,16 @@ interface Props {
   ratio?: string;
   class?: string;
   eager?: boolean;
+  /** Variantes responsive, ex. '/images/x-800.webp 800w, /images/x-1536.webp 1536w' */
+  srcset?: string;
+  sizes?: string;
+  /** Cadrage de la photo (object-position), ex. '50% 40%' */
+  position?: string;
 }
-const { src, alt, icon = 'utensils', label, tone = 'amber', ratio = '4 / 3', class: cls = '', eager = false } = Astro.props;
+const { src, alt, icon = 'utensils', label, tone = 'amber', ratio = '4 / 3', class: cls = '', eager = false, srcset, sizes, position = '50% 50%' } = Astro.props;
 ---
 {src ? (
-  <img class={`photo ${cls}`} src={src} alt={alt} style={`aspect-ratio:${ratio}`} loading={eager ? 'eager' : 'lazy'} decoding="async" width="800" height="600" />
+  <img class={`photo ${cls}`} src={src} srcset={srcset} sizes={sizes} alt={alt} style={`aspect-ratio:${ratio};object-position:${position}`} loading={eager ? 'eager' : 'lazy'} decoding="async" width="800" height="600" />
 ) : (
   <div class={`photo photo--placeholder photo--${tone} ${cls}`} style={`aspect-ratio:${ratio}`} role="img" aria-label={alt}>
     <span class="photo__glow" aria-hidden="true"></span>

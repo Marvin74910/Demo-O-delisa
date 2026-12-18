@@ -86,7 +86,7 @@ export const restaurantSchema = () => ({
   alternateName: "O'Déli'sa Café-Théâtre & Comedy Club",
   description: site.shortDescription,
   url: abs('/'),
-  image: [abs('/images/hero-restaurant-1350.jpg'), abs('/og-image.jpg')],
+  image: [abs('/images/hero-restaurant-1350.jpg'), abs('/images/scene-theatre-1536.jpg'), abs('/og-image.jpg')],
   logo: abs('/images/logo.png'),
   telephone: site.phoneIntl,
   email: site.email,
