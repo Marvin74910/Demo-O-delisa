@@ -24,6 +24,7 @@ const ICON = {
   mic: svg('<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/>', 14),
   lock: svg('<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>', 16),
   unlock: svg('<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>', 16),
+  note: svg('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>', 13),
   alert: svg('<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>', 14),
 };
 const STATUS: Record<Status, string> = { pending: 'En attente', confirmed: 'Confirmée', cancelled: 'Annulée' };
@@ -222,7 +223,7 @@ async function renderNow() {
 
   // Résumé du jour
   const todayLoads = SERVICES.map((s) => ({ s, l: computeLoad(list, settings, today, s) }));
-  const pending = list.filter((r) => r.status === 'pending' && r.date >= today).length;
+  const notes = list.filter((r) => r.date === today && r.status !== 'cancelled' && r.comment?.trim()).length;
   $('[data-summary]').innerHTML = `
     ${todayLoads
       .map(
@@ -230,7 +231,7 @@ async function renderNow() {
           `<div class="pro-kpi"><span class="pro-kpi__label">${s === 'midi' ? 'Ce midi' : 'Ce soir'}</span><span class="pro-kpi__value">${l.covers}<small> / ${l.capacity} couv.</small></span></div>`
       )
       .join('')}
-    <div class="pro-kpi ${pending ? 'is-warn' : ''}"><span class="pro-kpi__label">À confirmer</span><span class="pro-kpi__value">${pending}<small> résa.</small></span></div>`;
+    <div class="pro-kpi ${notes ? 'is-warn' : ''}"><span class="pro-kpi__label">Notes du jour</span><span class="pro-kpi__value">${notes}<small> demande${notes > 1 ? 's' : ''}</small></span></div>`;
 
   const html = dates
     .map((d) => {
@@ -324,8 +325,9 @@ function renderResa(r: Reservation) {
         ${time ? `<span>${esc(time)}</span>` : ''}
         <span class="pro-src pro-src--${r.source}">${r.source === 'web' ? 'Web' : 'Téléphone'}</span>
         ${r.eventTitle ? `<span class="pro-event">${ICON.mic} ${esc(r.eventTitle)}</span>` : ''}
+        ${r.comment?.trim() ? `<span class="pro-note-badge">${ICON.note} Note / Demande</span>` : ''}
       </p>
-      ${r.comment ? `<p class="pro-resa__comment ${allergy ? 'is-allergy' : ''}">${allergy ? ICON.alert + ' ' : ''}${esc(r.comment)}</p>` : ''}
+      ${r.comment?.trim() ? `<p class="pro-resa__comment ${allergy ? 'is-allergy' : ''}">${allergy ? ICON.alert + ' ' : ''}${esc(r.comment)}</p>` : ''}
       <div class="pro-status" role="group" aria-label="Statut">
         ${(Object.keys(STATUS) as Status[])
           .map(

@@ -115,6 +115,8 @@ body.pro { padding-bottom: 0; background: var(--cream); --pro-bar-h: 66px; overf
 .pro-src { padding: 0.1rem 0.45rem; border-radius: 6px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
 .pro-src--web { background: #e6edf5; color: #3c5875; }
 .pro-src--phone { background: #efe6f5; color: var(--night-2); }
+.pro-note-badge { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.15rem 0.5rem; border-radius: 999px; font-size: 0.74rem; font-weight: 800;
+  letter-spacing: 0.02em; background: #fde7c7; color: #6b3a00; border: 1px solid #f0b766; }
 .pro-event { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.1rem 0.5rem; border-radius: 6px; background: var(--night-grad); color: #fff; font-weight: 600; }
 .pro-resa__comment { margin: 0.4rem 0 0; font-size: 0.9rem; padding: 0.4rem 0.6rem; border-radius: 8px; background: var(--cream); }
 .pro-resa__comment.is-allergy { background: #fbe9eb; color: #8a2632; display: flex; gap: 0.35rem; align-items: flex-start; }

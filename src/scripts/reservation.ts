@@ -140,7 +140,7 @@ function init(root: HTMLElement) {
         comment: String(fd.get('comment') || '').trim(),
         eventId: event?.id,
         eventTitle: event?.title,
-        status: 'pending',
+        status: 'confirmed', // confirmation automatique (capacité et heures limites déjà vérifiées)
         source: 'web',
       });
 
@@ -152,10 +152,24 @@ function init(root: HTMLElement) {
         fetch(cfg.formEndpoint, { method: 'POST', body: mail, headers: { Accept: 'application/json' } }).catch(() => {});
       }
 
-      const svc = cfg.services[saved.service].label.toLowerCase();
-      $<HTMLElement>('[data-success-recap]').textContent =
-        `${saved.name}, ${saved.guests} personne${saved.guests > 1 ? 's' : ''} — ${formatDayFr(saved.date)}, service du ${svc}` +
-        (event ? ` · ${event.title} (${formatTimeFr(event.start)})` : '') + '.';
+      const day = formatDayFr(saved.date);
+      const rows: [string, string][] = [
+        ['Date', day.charAt(0).toUpperCase() + day.slice(1)],
+        ['Service', `${cfg.services[saved.service].label} (${cfg.services[saved.service].hours})`],
+        ['Nombre de personnes', `${saved.guests} personne${saved.guests > 1 ? 's' : ''}`],
+        ['Au nom de', saved.name],
+      ];
+      if (event) rows.push(['Soirée', `${event.title} (${formatTimeFr(event.start)})`]);
+      const recap = $<HTMLElement>('[data-success-recap]');
+      recap.replaceChildren(
+        ...rows.flatMap(([k, v]) => {
+          const dt = document.createElement('dt');
+          dt.textContent = k;
+          const dd = document.createElement('dd');
+          dd.textContent = v;
+          return [dt, dd];
+        })
+      );
       form.reset();
       form.hidden = true;
       root.querySelector<HTMLElement>('.form-card__head')!.hidden = true;

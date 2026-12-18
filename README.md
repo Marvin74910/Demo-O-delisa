@@ -52,7 +52,7 @@ Chaque page a son `<title>`, sa meta description, un H1 unique, une URL canoniqu
 
 - Réservations groupées par jour (Aujourd'hui, Demain, puis les dates suivantes), avec les filtres À venir / Aujourd'hui / Toutes / Passées et un sélecteur de date.
 - Chaque service affiche son compteur (tables et couverts), sa jauge `x / 40` et un bouton « Marquer comme complet / Rouvrir ».
-- Chaque fiche propose l'appel direct, le changement de statut (En attente, Confirmée, Annulée) et la suppression. Les allergies sont signalées.
+- Chaque fiche propose l'appel direct, le changement de statut (Confirmée par défaut, En attente, Annulée), un badge « Note / Demande » quand le client a laissé un commentaire et la suppression. Les allergies sont signalées.
 - On peut ajouter une réservation prise par téléphone, avec une alerte en cas de surbooking.
 
 **Stockage (démo)** : `src/lib/booking/reservationsStore.ts` enregistre les données dans le `localStorage`. Six réservations d'exemple sont créées au premier chargement, et un bouton permet de les réinitialiser. ⚠️ En démo, les données restent **dans le navigateur où elles ont été saisies** : une réservation faite sur le téléphone d'un client n'arrive pas sur la tablette du restaurant. Pour la production, il faut remplacer l'implémentation de `createReservationsStore` (Supabase, Vercel KV…) en gardant la même interface asynchrone, refaire la vérification de capacité côté serveur et remplacer le code PIN par une vraie authentification. Les commentaires du fichier détaillent la marche à suivre.

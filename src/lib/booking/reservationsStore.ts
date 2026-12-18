@@ -41,6 +41,7 @@ export interface StoreOptions {
 
 const KEY_RES = 'odelisa.reservations.v1';
 const KEY_SET = 'odelisa.reservations.settings.v1';
+const KEY_AUTOCONFIRM = 'odelisa.reservations.autoconfirm.v1';
 const CHANGE_EVENT = 'odelisa:reservations-changed';
 
 const uid = () =>
@@ -75,7 +76,7 @@ export function normalizeReservation(input: unknown): Reservation | null {
   if (!DATE_RE.test(date)) return null;
   const service: Service = r.service === 'soir' ? 'soir' : r.service === 'midi' ? 'midi' : str(r.time) >= '16:00' ? 'soir' : 'midi';
   const guests = Math.max(1, Math.round(Number(r.guests ?? r.people ?? r.covers) || 1));
-  const status = (['pending', 'confirmed', 'cancelled'] as const).includes(r.status as never) ? (r.status as Reservation['status']) : 'pending';
+  const status = (['pending', 'confirmed', 'cancelled'] as const).includes(r.status as never) ? (r.status as Reservation['status']) : 'confirmed';
   const source = r.source === 'phone' ? 'phone' : 'web';
   const out: Reservation = {
     id: str(r.id) || uid(),
@@ -111,8 +112,9 @@ export function createReservationsStore(opts: StoreOptions): ReservationsStore {
     window.dispatchEvent(new CustomEvent(CHANGE_EVENT));
   };
 
+  // Confirmation automatique : capacité et heures limites sont déjà contrôlées en ligne.
   const build = (input: NewReservation): Reservation => ({
-    status: 'pending',
+    status: 'confirmed',
     source: 'web',
     ...input,
     id: uid(),
@@ -128,10 +130,16 @@ export function createReservationsStore(opts: StoreOptions): ReservationsStore {
 
   const readAll = (): Reservation[] => {
     ensureSeeded();
-    const raw = read<unknown>(KEY_RES, []);
+    let raw = read<unknown>(KEY_RES, []);
+    // Migration unique : avant la confirmation automatique, les réservations web
+    // arrivaient « En attente ». On les passe en « Confirmée » une seule fois.
+    if (ls && ls.getItem(KEY_AUTOCONFIRM) === null) {
+      if (Array.isArray(raw)) raw = raw.map((r) => (r && r.source === 'web' && r.status === 'pending' ? { ...r, status: 'confirmed' } : r));
+      ls.setItem(KEY_AUTOCONFIRM, '1');
+    }
     const list = Array.isArray(raw) ? raw.map(normalizeReservation).filter((r): r is Reservation => r !== null) : [];
-    // Données d'une ancienne version ou corrompues : on réécrit la version nettoyée.
-    if (ls && (!Array.isArray(raw) || list.length !== raw.length || JSON.stringify(list) !== JSON.stringify(raw))) {
+    // Données d'une ancienne version, migrées ou corrompues : on réécrit la version nettoyée.
+    if (ls && JSON.stringify(list) !== ls.getItem(KEY_RES)) {
       ls.setItem(KEY_RES, JSON.stringify(list));
     }
     return list;
@@ -213,12 +221,12 @@ export function demoSeed(today: string, comedyEvent?: { id: string; title: strin
   const nextWeek = addDays(today, 7);
   return [
     { date: today, service: 'midi', guests: 4, name: 'Martin Delorme', phone: '06 12 34 56 78', time: '12:15', comment: 'Table près de la fenêtre si possible', status: 'confirmed', source: 'phone' },
-    { date: today, service: 'soir', guests: 2, name: 'Camille Rey', phone: '06 98 76 54 32', time: '19:30', comment: 'Allergie aux fruits à coque', status: 'pending', source: 'web' },
+    { date: today, service: 'soir', guests: 2, name: 'Camille Rey', phone: '06 98 76 54 32', time: '19:30', comment: 'Allergie aux fruits à coque', status: 'confirmed', source: 'web' },
     { date: today, service: 'soir', guests: 6, name: 'Famille Garnier', phone: '07 11 22 33 44', time: '20:00', comment: 'Anniversaire (40 ans) — gâteau apporté par le client', status: 'confirmed', source: 'phone' },
     { date: tomorrow, service: 'midi', guests: 8, name: 'Transports Bovagne (repas d’équipe)', phone: '04 50 12 34 56', time: '12:00', comment: 'Facture au nom de la société', status: 'confirmed', source: 'phone' },
-    { date: nextWeek, service: 'soir', guests: 3, name: 'Lucas Perrin', phone: '06 45 67 89 01', comment: '1 menu végétarien', status: 'pending', source: 'web' },
+    { date: nextWeek, service: 'soir', guests: 3, name: 'Lucas Perrin', phone: '06 45 67 89 01', comment: '1 menu végétarien', status: 'confirmed', source: 'web' },
     comedyEvent
-      ? { date: comedyEvent.date, service: 'soir', guests: 4, name: 'Sarah Benali', phone: '06 23 45 67 89', time: '19:30', eventId: comedyEvent.id, eventTitle: comedyEvent.title, comment: 'Dîner avant le spectacle', status: 'pending', source: 'web' }
-      : { date: addDays(today, 3), service: 'soir', guests: 4, name: 'Sarah Benali', phone: '06 23 45 67 89', comment: '', status: 'pending', source: 'web' },
+      ? { date: comedyEvent.date, service: 'soir', guests: 4, name: 'Sarah Benali', phone: '06 23 45 67 89', time: '19:30', eventId: comedyEvent.id, eventTitle: comedyEvent.title, comment: 'Dîner avant le spectacle', status: 'confirmed', source: 'web' }
+      : { date: addDays(today, 3), service: 'soir', guests: 4, name: 'Sarah Benali', phone: '06 23 45 67 89', comment: '', status: 'confirmed', source: 'web' },
   ];
 }

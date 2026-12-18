@@ -87,16 +87,16 @@ const cut = booking.sameDayCutoff;
 
     <div class="field--full form__footer">
       <button type="submit" class="btn btn--gold btn--lg" data-submit>Envoyer ma demande <Icon name="arrow" size={18} /></button>
-      <p class="form__legal">Votre demande est enregistrée immédiatement ; l’équipe vous rappelle si besoin pour la confirmer. Vos données servent uniquement à gérer votre réservation.</p>
+      <p class="form__legal">Votre réservation est confirmée immédiatement ; nous vous appelons uniquement en cas de besoin. Vos données servent uniquement à gérer votre réservation.</p>
     </div>
     <div class="form__status" role="status" aria-live="polite" data-status></div>
   </form>
 
   <div class="booking-success" data-success hidden tabindex="-1">
     <span class="booking-success__icon"><Icon name="check" size={28} /></span>
-    <h3 class="booking-success__title">Demande enregistrée, merci&nbsp;!</h3>
-    <p data-success-recap></p>
-    <p class="muted">Statut : <strong>en attente de confirmation</strong>. En cas de question, nous vous appelons au numéro indiqué.</p>
+    <h3 class="booking-success__title">Votre table est réservée&nbsp;!</h3>
+    <dl class="booking-success__recap" data-success-recap></dl>
+    <p class="booking-success__note">Votre réservation est bien enregistrée. En cas de demande particulière (allergie, chaise bébé...) ou d’imprévu, nous vous contacterons directement par téléphone.</p>
     <button type="button" class="btn btn--ghost" data-success-again>Faire une autre réservation</button>
   </div>
 </section>
